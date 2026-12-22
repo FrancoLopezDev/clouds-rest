@@ -151,7 +151,7 @@ If any step fails, start over from step B. Nothing has been handed out yet, so n
 
 ### D. Finalize the archive, then fix the fingerprint on every note
 
-1. Finalize as in archive README section 9 (par2 first, then `scripts/checksums.sh create`). That prints the **FINGERPRINT**.
+1. Make sure the README is finished: `grep -n '<<FILL' README.txt` should print nothing. Then finalize as in archive README section 9 (par2 first: the vault's own set, then the whole archive; then `scripts/checksums.sh create`). That prints the **FINGERPRINT**.
 2. **Each share note** gets: the share, its CHECK code, the archive FINGERPRINT, and the archive version date. Ideally also the three-line essence of recovery (check the fingerprint, combine 3 shares, `age -d`), so an edited README can't mislead the holder.
 3. Build the ISO, burn, and check every copy with archive README section 3, **including the fingerprint**.
 4. Repeat step C.4 once more, decrypting from the **burned disc**.

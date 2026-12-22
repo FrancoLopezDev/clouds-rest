@@ -2,10 +2,9 @@
                       CLOUDS REST DATA ARCHIVE - README
 ==============================================================================
 
-  Archive version : [YYYY-MM-DD]          (newest disc/drive wins)
+  Archive version : <<FILL IN: date, YYYY-MM-DD>>   (newest disc/drive wins)
   Built on        : Debian 13 (trixie), amd64
-  Vault opens with: [the passphrase rebuilt from shares (sections 5, 6.1)]
-  Tested with     : [Tails version, offline - date]
+  Tested with     : <<FILL IN: Tails version and date of your test>>
 
 This file is plain text on purpose. Read it with any text viewer.
 Every copy of this archive is identical, file for file. Which copy this is,
@@ -21,7 +20,7 @@ useless without a key that is NOT stored here. Everything else is ordinary
 free software and documentation.
 
 If you found this by accident, please return it:
-  [contact details, or "please leave it where you found it"]
+  <<FILL IN: contact details, or "please leave it where you found it">>
 
 
 ------------------------------------------------------------------------------
@@ -41,6 +40,9 @@ from its own USB stick or disc, and it leaves nothing behind. When Tails
 starts, do NOT connect to a network and do NOT unlock Persistent Storage
 (if it offers): then everything is erased when you shut down.
 
+Only have a Windows PC? It works too, but not from inside Windows: most of
+the programs here need Linux. Start the PC from a Tails USB stick instead.
+
 The commands below are typed into a terminal (on Tails: Apps > Utilities >
 Console). Type them exactly. Lines starting with # are explanations, not
 commands.
@@ -59,6 +61,7 @@ commands.
 
   vault/
     vault.tar.gz.age  THE PRIVATE DATA (encrypted with "age")
+    vault*.par2       extra repair data, for the private data alone
 
   bin/                READY-TO-RUN PROGRAMS for most PCs (Linux, 64-bit
                       "amd64"/"x86_64"). Nothing to install. All built from
@@ -96,8 +99,6 @@ commands.
                       cryptography (for section 8)
 
   scripts/            how this archive was made (section 9)
-
-  [tails/]            [Tails ISO + signature]
 
 
 ------------------------------------------------------------------------------
@@ -174,17 +175,28 @@ nobody could change along with the archive.
      OK (the repair files are checked by the list, so a damaged or altered
      repair file shows up in 3.3 as FAILED; never use one that did):
 
-     First delete every recovery*.par2 file that 3.3 named as FAILED
-     (par2 works with the remaining ones). Then:
+     First delete every .par2 file that 3.3 named as FAILED (par2 works
+     with the remaining ones). Then:
 
        bin/par2 verify recovery.par2
        bin/par2 repair recovery.par2
 
      par2 can rebuild damaged or missing files as long as the damage is
-     smaller than the repair data (about [10]% of the archive). It keeps each
+     smaller than the repair data (about 10% of the archive). It keeps each
      damaged original as <name>.1 - delete those. Then run both checks of
      3.3 again; both must say ALL OK. If bin/par2 itself is damaged, take
      par2 from another copy (after that copy passes 3.2).
+
+     If it says "Repair is not possible", there is too much damage to repair
+     everything. The private data has its own, much stronger repair data, so
+     repair just that:
+
+       bin/par2 repair vault/vault.par2
+       grep ' ./vault/vault.tar.gz.age$' SHA256SUMS.txt | sha256sum -c
+
+     It must print:   ./vault/vault.tar.gz.age: OK
+     The private data is then safe. Take the programs from another copy, or
+     use the ones here that 3.3 did not name.
 
 
 ------------------------------------------------------------------------------
@@ -240,7 +252,8 @@ a line that looks like:
 
     vault-3-6c1f0e2a9b...   (a label, a number, then letters/digits)
 
-The shares are held by [different family members / in different places].
+The shares are held by:
+  <<FILL IN: who can help find them, or "see the owner's paper notes">>
 Each share comes on a note that also shows: a short CHECK code for that
 share, the archive FINGERPRINT (section 3.2), and the archive version date.
 
@@ -269,25 +282,25 @@ order. It then prints:
 
     Resulting secret: <the passphrase>
 
-The passphrase is [N] ordinary words. If instead you get gibberish or
-"WARNING: binary data detected", a share was mistyped or the same share was
-entered twice. ssss does NOT detect this for you. Check each share
-character by character and try again.
+The passphrase is <<FILL IN: number>> ordinary words. If instead you get
+gibberish or "WARNING: binary data detected", a share was mistyped or the
+same share was entered twice. ssss does NOT detect this for you. Check each
+share character by character and try again.
 
 Write the passphrase down on paper, NOT in a file. Then continue with
 section 6, and destroy that paper (shred or burn it) when you are finished.
 
 If the shares were made in hex mode (the note on each share says so), use
 "ssss-combine -t 3 -x" instead.
-[If the shares are also stamped on steel washers: see the note kept with
- the washers. They are a backup of the SHARES, not of the passphrase.]
+If shares are also stamped on steel, those are a backup of the SHARES, not
+of the passphrase: use them in the same way.
 
 
 ------------------------------------------------------------------------------
  6. DECRYPT THE VAULT
 ------------------------------------------------------------------------------
 
-6.1  Passphrase (the normal way):
+6.1  Decrypt and unpack it:
 
        mkdir ~/vault && cd ~/vault
        age -d -o vault.tar.gz ~/archive/vault/vault.tar.gz.age
@@ -295,24 +308,14 @@ If the shares were made in hex mode (the note on each share says so), use
        tar -xzf vault.tar.gz
 
      If it says "incorrect passphrase", check spelling, spaces and capital
-     letters. The passphrase is [N] lowercase words separated by single
+     letters. The passphrase is lowercase words separated by single
      spaces.
 
-6.2  Key file instead of passphrase (only if "Vault opens with" at the top
-     of this file says so):
+6.2  What you get: a folder with
+       <<FILL IN: for example GPG keys, passwords, ID scans>>
+     Start with INDEX.txt inside it: it explains every file.
 
-       age -d -i key.txt -o vault.tar.gz ~/archive/vault/vault.tar.gz.age
-
-     key.txt holds one line starting with AGE-SECRET-KEY-. If it starts
-     with AGE-SECRET-KEY-PQ- it is a post-quantum key. That needs age 1.3
-     or newer; the version here (1.4.0) is fine. An older age that came
-     with the computer may not be.
-
-6.3  What you get: a folder with [list: GPG keys, password-manager export
-     (also as plain CSV), ID scans, pre-generated passwords...]. See
-     INDEX.txt inside it.
-
-6.4  Clean up when finished. On Tails without Persistent Storage, shutting
+6.3  Clean up when finished. On Tails without Persistent Storage, shutting
      down erases vault.tar.gz, the unpacked folder and everything typed.
      Never save the passphrase or the decrypted files to Persistent Storage,
      a USB drive or an online computer. Destroy the paper with the
@@ -329,7 +332,7 @@ Everything needed to rebuild the tools is here: their source code
 compilers/debs/ install on Debian 13 and systems built on it, such as
 Tails 7. On other systems, see 7.4.
 
-[Sections 7.1 to 7.3 tested on Tails <version>, offline, <date>.]
+(What these steps were tested with is at the top of this file.)
 
 7.1  Install the compilers (Debian 13 / Tails 7). Needs an administration
      password: on Tails, set one on the Welcome Screen when starting up.
@@ -481,14 +484,13 @@ cryptography:
   scrypt               RFC 7914   (turns the passphrase into a key)
   HKDF-SHA-256         RFC 5869   (derives sub-keys)
   ChaCha20-Poly1305    RFC 8439   (the actual encryption)
-  X25519               RFC 7748   (key-file mode only)
-  ML-KEM               FIPS 203   (post-quantum key-file mode only)
 
-For passphrase mode you only need the first four (plus PBKDF2, RFC 8018,
-HMAC, RFC 2104, SHA-256, FIPS 180-4, and Base64, RFC 4648, which they build
-on). A capable programmer can implement it in a few hundred lines. age's
-source code (age/, section 7.3) is a complete working example, and includes
-test files.
+These four are all you need (plus PBKDF2, RFC 8018, HMAC, RFC 2104,
+SHA-256, FIPS 180-4, and Base64, RFC 4648, which they build on). The vault
+uses a passphrase, so you can skip everything the age format says about
+key files (X25519 and post-quantum keys). A capable programmer can implement
+it in a few hundred lines. age's source code (age/, section 7.3) is a
+complete working example, and includes test files.
 
 After decrypting you have a gzip-compressed tar file: gzip is RFC 1952
 (its compression, DEFLATE, is RFC 1951), and tar is the POSIX "pax"
@@ -503,9 +505,8 @@ par2 specifications.
  9. COPIES AND MAINTENANCE  (for the owner)
 ------------------------------------------------------------------------------
 
-Copies (3-2-1 rule):  [where each copy is kept - consider keeping this list
-                       on paper only, not on the disc]
-Spare Blu-ray drive:  [location]
+Copies (3-2-1 rule):  <<FILL IN: where they are, or "listed on paper only">>
+Spare Blu-ray drive:  <<FILL IN: where it is, or "none">>
 Key shares:           5 shares, any 3 recover. Holders listed on paper only.
                       Each share note: the share, its CHECK code, the
                       archive FINGERPRINT and version date (sections 3.2, 5).
@@ -533,7 +534,6 @@ WITHOUT the vault; the vault is added offline):
        age v1.4.0 from https://github.com/FiloSottile/age/releases
          (SHA-256 against the release page; Sigsum proofs per SIGSUM.md)
        Go 1.27.4 from https://go.dev/dl (SHA-256 against the page)
-       [Tails ISO from https://tails.net, verified per their instructions]
   (The checksums and repair files are made last, offline: see below.)
 
 Keep compilers/ and bin/ in step: when rebuilding, run steps 2 and 3 in
@@ -541,8 +541,11 @@ the same sitting. The binaries contain their own copy of the C library, so
 they must be built with exactly the compiler packages that are archived;
 build-static.sh refuses to build if they differ.
 
-Then, offline, after vault/ and README.txt are final, in this order:
-    rm -f SHA256SUMS.txt SHA256SUMS-copy.txt recovery*.par2
+Then, offline, after vault/ and README.txt are final (search this file for
+"<<": nothing should be left to fill in), in this order:
+    rm -f SHA256SUMS.txt SHA256SUMS-copy.txt recovery*.par2 vault/*.par2
+    bin/par2 create -r100 vault/vault.par2 vault/vault.tar.gz.age
+    (repair data for the vault alone: 100%, enough to rebuild all of it)
     bin/par2 create -r10 -R recovery.par2 .
     (-R = everything, recursively; 10% repair data. Takes a few minutes.)
     bash scripts/checksums.sh create
