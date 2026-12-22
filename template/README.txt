@@ -51,7 +51,8 @@ commands.
 ------------------------------------------------------------------------------
 
   README.txt          this file
-  SHA256SUMS.txt      fingerprints of every file, to detect damage (section 3)
+  SHA256SUMS.txt      fingerprints of every file, to detect damage and
+                      tampering (section 3)
   SHA256SUMS-copy.txt a spare copy of that list
   recovery.par2       repair data: can rebuild damaged files (section 3)
   recovery.vol*.par2
@@ -169,8 +170,8 @@ nobody could change along with the archive.
      OK (the repair files are checked by the list, so a damaged or altered
      repair file shows up in 3.3 as FAILED; never use one that did):
 
-       First delete every recovery*.par2 file that 3.3 named as FAILED
-       (par2 works with the remaining ones). Then:
+     First delete every recovery*.par2 file that 3.3 named as FAILED
+     (par2 works with the remaining ones). Then:
 
        bin/par2 verify recovery.par2
        bin/par2 repair recovery.par2
@@ -239,6 +240,8 @@ The shares are held by [different family members / in different places].
 Each share comes on a note that also shows: a short CHECK code for that
 share, the archive FINGERPRINT (section 3.2), and the archive version date.
 
+Do all of this offline, as described in section 1.
+
 Before using a share, check you copied it correctly. Run this, paste or
 type the share, press Enter:
 
@@ -267,9 +270,8 @@ The passphrase is [N] ordinary words. If instead you get gibberish or
 entered twice. ssss does NOT detect this for you. Check each share
 character by character and try again.
 
-(Do this offline, as described in section 1.) Write the passphrase
-down on paper, NOT in a file. Then continue with section 6, and destroy
-that paper (shred or burn it) when you are finished.
+Write the passphrase down on paper, NOT in a file. Then continue with
+section 6, and destroy that paper (shred or burn it) when you are finished.
 
 If the shares were made in hex mode (the note on each share says so), use
 "ssss-combine -t 3 -x" instead.
@@ -470,7 +472,8 @@ If no program here can run on any computer you have, the vault can still be
 opened. "age" is a small, fully documented format built from standard
 cryptography:
 
-  age format           https://age-encryption.org/v1 (start here)
+  age format           docs/specs/age.md (start here; online at
+                       https://age-encryption.org/v1)
   scrypt               RFC 7914   (turns the passphrase into a key)
   HKDF-SHA-256         RFC 5869   (derives sub-keys)
   ChaCha20-Poly1305    RFC 8439   (the actual encryption)
@@ -483,8 +486,9 @@ on). A capable programmer can implement it in a few hundred lines. age's
 source code (age/, section 7.3) is a complete working example, and includes
 test files.
 
-After decrypting you have a gzip-compressed tar file: gzip is RFC 1952, and
-tar is the POSIX "ustar" format.
+After decrypting you have a gzip-compressed tar file: gzip is RFC 1952
+(its compression, DEFLATE, is RFC 1951), and tar is the POSIX "pax"
+format (docs/specs/pax.html), an extension of the older "ustar".
 
 Copies of these specifications are in docs/specs/ (RFCs as plain text,
 FIPS standards as PDF), along with the OpenPGP (RFC 9580, RFC 4880) and
@@ -526,7 +530,7 @@ WITHOUT the vault; the vault is added offline):
          (SHA-256 against the release page; Sigsum proofs per SIGSUM.md)
        Go 1.27.4 from https://go.dev/dl (SHA-256 against the page)
        [Tails ISO from https://tails.net, verified per their instructions]
-  5. scripts/checksums.sh create     writes SHA256SUMS.txt
+  (The checksums and repair files are made last, offline: see below.)
 
 Keep compilers/ and bin/ in step: when rebuilding, run steps 2 and 3 in
 the same sitting. The binaries contain their own copy of the C library, so
@@ -550,12 +554,14 @@ Burn archive.iso to disc with Brasero ("Burn Image", included in Tails) or:
 M-Disc BD-R needs a burner that supports M-Disc.
 Check the ISO and every burned disc with section 3 before storing it.
 
-The shares for a NEW vault: create them only with ssss built offline on
-the Tails machine from source/ (section 7.2), and test them against the
-vault before handing them out - see the vault procedure (docs/vault.md in
+The shares for a NEW vault: create them offline on Tails (with bin/ssss-split,
+or with ssss rebuilt there from source/, section 7.2), and test them against
+the vault before handing them out - see the vault procedure (docs/vault.md in
 the Clouds Rest project). In short: copy each share onto its paper or steel,
 type them all back from those copies, combine two different groups of three
 that together use all five, and decrypt the real vault file from the final
-disc with the result. Only then destroy the plaintext and hand out shares.
+disc with the result. Only then destroy the plaintext and the passphrase
+paper, and hand out the shares. Write every password that items inside the
+vault need (such as GPG key passphrases) in the vault's INDEX.txt.
 
 ==============================================================================
