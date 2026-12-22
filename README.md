@@ -226,14 +226,118 @@ There are no checksums yet. They're made at the very end, when nothing will chan
 
 ### Part 2: test it, add the vault, burn it
 
-Copy `archive/` and `clouds-rest/docs/vault.md` to a USB drive, and start [Tails](https://tails.net) **offline**, with an administration password set on its Welcome Screen. "README" below means the archive's own `README.txt`.
+This part happens on [Tails](https://tails.net), offline. "README" below means the archive's own `README.txt`. Where a step points to it, follow it exactly as written: that's also a test of the instructions your family will rely on.
 
-1. **Copy the archive to `~/archive`** (README 3.1). Skip the checks in 3.2 and 3.3 for now: they need the final checksums.
-2. **Test the ready-made tools** (README section 4).
-3. **Test the fallback:** install the compilers, rebuild the tools, and build age with Go (README 7.1 to 7.3).
-4. **Rehearse with fake data** ([docs/vault.md](docs/vault.md)). When that works, make the real vault, starting from a clean copy of the archive.
-5. **Finalize** (end of README section 9). First make sure that `grep -n '<<FILL' README.txt` prints nothing. Then, in this order: par2 (first for the vault alone, then for everything), then `scripts/checksums.sh create`, which prints the fingerprint to write on paper, then the ISO.
-6. **Burn it and make the USB copies**, then check every copy with README section 3, **including the paper fingerprint**.
+Go through all of it once with fake data first. Then do it again for real, starting from a fresh copy of `archive/`.
+
+**1. Copy everything to a USB drive** (still on the Debian machine)
+
+If there's an older copy of the archive on the drive, delete it first, so old and new files don't mix.
+
+```sh
+cd ..                              # out of archive/, to the folder that holds both
+ls /media/$USER/                   # shows the drive's name
+USB="/media/$USER/DRIVE-NAME"      # put that name here
+
+cp -r archive "$USB"/
+cp clouds-rest/docs/vault.md "$USB"/
+diff -r archive "$USB"/archive && echo "copy OK"
+```
+
+[`vault.md`](docs/vault.md) is your guide to making the vault. It's on the drive because you'll be offline when you need it. It isn't part of the archive, so it goes next to `archive/`, not inside it.
+
+Wait for `copy OK`, then eject the drive.
+
+**2. Start Tails**
+
+On its Welcome Screen, set an **administration password** (under Additional Settings). Don't unlock Persistent Storage, and don't connect to a network.
+
+**3. Copy the archive to the computer**
+
+Plug in the USB drive and open it once in the Files app. Then, in a terminal:
+
+```sh
+ls /media/amnesia/                 # shows the drive's name
+USB="/media/amnesia/DRIVE-NAME"    # put that name here
+
+mkdir ~/archive
+cp -r "$USB"/archive/. ~/archive/
+cp "$USB"/vault.md ~/
+chmod +x ~/archive/bin/* ~/archive/scripts/*.sh
+```
+
+The last line matters because many USB drives don't remember which files are programs. Skip the checks in README 3.2 and 3.3 for now: they need the final checksums.
+
+**4. Test the tools**
+
+- **The ready-made ones:** README section 4.
+- **The fallback:** README 7.1 to 7.3 installs the compilers, rebuilds the tools, and builds age. In 7.1, install `xorriso` too. You need it in step 7.
+
+**5. Make the vault**
+
+Follow `~/vault.md`:
+
+- **The first time (fake data):** "Rehearsal with fake data", steps 1 to 4. Stop before its step 5, which shuts down Tails and erases everything. Also write the shares on paper, each with its CHECK code ("Making the real vault", step C.1). You'll need them in step 10.
+- **The second time (real data):** "Making the real vault", steps A to C. Its step D is steps 6 to 9 here.
+
+At the end, `~/archive/vault/vault.tar.gz.age` should exist.
+
+**6. Finalize the archive**
+
+```sh
+cd ~/archive
+nano README.txt                    # the Tails version, the number of words, the final date
+grep -n '<<FILL' README.txt        # must print nothing
+```
+
+Then make the repair data and the checksums, in this order:
+
+```sh
+rm -f SHA256SUMS.txt SHA256SUMS-copy.txt recovery*.par2 vault/*.par2
+bin/par2 create -r100 vault/vault.par2 vault/vault.tar.gz.age
+bin/par2 create -r10 -R recovery.par2 .
+bash scripts/checksums.sh create
+```
+
+The last command prints the **fingerprint**. Write it on every share note and on one note of your own, with the archive's date. From here on, don't change anything in `~/archive`: even one character means doing this step again.
+
+**7. Build the disc image and burn it**
+
+Run this from your home folder. Inside `~/archive`, the image would end up in the archive itself.
+
+```sh
+cd ~
+xorriso -as mkisofs -R -J -V DATA_ARCHIVE -o ~/archive.iso ~/archive
+xorriso -devices                                       # shows your burner, usually /dev/sr0
+xorriso -as cdrecord -v dev=/dev/sr0 ~/archive.iso
+```
+
+If it says "permission denied", put `sudo` in front. M-Discs need a burner that supports them. For a rehearsal, any blank Blu-ray disc will do.
+
+**8. Check the disc**
+
+Eject the disc, put it back in, and open it once in the Files app. Use the fingerprint **from your paper note**:
+
+```sh
+bash ~/archive/scripts/checksums.sh verify /media/amnesia/DATA_ARCHIVE FINGERPRINT
+```
+
+It must say that the fingerprint matches, and end with `ALL OK`. Do steps 7 and 8 for each disc.
+
+**9. Make the USB copies**
+
+```sh
+USB="/media/amnesia/DRIVE-NAME"
+mkdir "$USB"/DATA_ARCHIVE
+cp -r ~/archive/. "$USB"/DATA_ARCHIVE/
+bash ~/archive/scripts/checksums.sh verify "$USB"/DATA_ARCHIVE FINGERPRINT
+```
+
+**10. Prove that it can be recovered**
+
+Restart Tails, so that nothing is left in memory. With **only a disc and three of the share notes**, follow the README from section 3 to section 6. Don't look at this page or `vault.md`. Even better, have someone else do it while you watch.
+
+If that works, you're done. After a rehearsal, destroy the test notes, and never reuse the test passphrase.
 
 **Keep `compilers/` and `bin/` in step:** static binaries contain their own copy of the C library, so whenever you refresh the compiler packages, rebuild `bin/` in the same sitting.
 

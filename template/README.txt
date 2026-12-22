@@ -178,6 +178,7 @@ nobody could change along with the archive.
      First delete every .par2 file that 3.3 named as FAILED (par2 works
      with the remaining ones). Then:
 
+       chmod +x bin/par2
        bin/par2 verify recovery.par2
        bin/par2 repair recovery.par2
 
@@ -553,11 +554,13 @@ Then, offline, after vault/ and README.txt are final (search this file for
      Write the fingerprint and date on every share note, and on one note
      you keep yourself, apart from the archive copies. Any later change
      to the archive means a new fingerprint and new notes.)
-    xorriso -as mkisofs -R -J -V DATA_ARCHIVE -o archive.iso <archive folder>
-    (-R keeps Linux file permissions, -J makes it readable on Windows.
-     xorriso comes from compilers/debs, section 7.1.)
+    cd ~
+    xorriso -as mkisofs -R -J -V DATA_ARCHIVE -o ~/archive.iso ~/archive
+    (Not from inside the archive, or the image ends up in it. -R keeps Linux
+     file permissions, -J makes it readable on Windows. xorriso comes from
+     compilers/debs, section 7.1.)
 Burn archive.iso to disc with Brasero ("Burn Image", included in Tails) or:
-    xorriso -as cdrecord -v dev=/dev/sr0 archive.iso
+    xorriso -as cdrecord -v dev=/dev/sr0 ~/archive.iso
 M-Disc BD-R needs a burner that supports M-Disc.
 Check the ISO and every burned disc with section 3 before storing it.
 

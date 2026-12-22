@@ -97,7 +97,7 @@ age -d -o /dev/null vault.tar.gz.age     # works again
 
 ### 5. Clean up
 
-Shut down Tails. Never reuse the test passphrase or shares.
+If you're going on to finalize and burn a test disc (repository README, Part 2, step 6), do that first: shutting down erases everything. Then shut down Tails. Never reuse the test passphrase or shares.
 
 ## Making the real vault
 
