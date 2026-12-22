@@ -70,12 +70,16 @@ commands.
     busybox             one program with ~300 basic Unix commands, for
                         computers where even those are missing
 
-  age/                THE ENCRYPTION PROGRAM, version 1.3.2, from its author
-    age-v1.3.2-linux-amd64.tar.gz   most PCs
-    age-v1.3.2-linux-arm64.tar.gz   64-bit ARM (newer Raspberry Pi, ARM laptops)
-    age-v1.3.2-linux-arm.tar.gz     32-bit ARM (older Raspberry Pi)
-    age-v1.3.2-darwin-amd64.tar.gz  Intel Mac
-    age-v1.3.2-source.tar.gz        source code, all dependencies included
+  age/                THE ENCRYPTION PROGRAM, version 1.4.0, from its author
+    age-v1.4.0-linux-amd64.tar.gz   most PCs
+    age-v1.4.0-linux-arm64.tar.gz   64-bit ARM (newer Raspberry Pi, ARM laptops)
+    age-v1.4.0-linux-arm.tar.gz     32-bit ARM (older Raspberry Pi)
+    age-v1.4.0-darwin-amd64.tar.gz  Intel Mac
+    age-v1.4.0-darwin-arm64.tar.gz  Apple Silicon Mac (M1 and later)
+    age-v1.4.0-windows-amd64.zip    Windows PC. Only decrypts, if you already
+                                    have the passphrase: combining the shares
+                                    (section 5) needs Linux, such as Tails
+    age-v1.4.0-source.tar.gz        source code, all dependencies included
     *.proof, SIGSUM.md              proofs that these are the author's files
 
   source/             SOURCE CODE of every tool, as Debian 13 source packages
@@ -200,13 +204,13 @@ nobody could change along with the archive.
        cd ~/archive/bin
        cp ssss-split ssss-combine par2 paperkey busybox ~/tools/
        cd ~
-       tar -xzf ~/archive/age/age-v1.3.2-linux-amd64.tar.gz -C /tmp
+       tar -xzf ~/archive/age/age-v1.4.0-linux-amd64.tar.gz -C /tmp
        cp /tmp/age/age /tmp/age/age-keygen ~/tools/
        chmod +x ~/tools/*
        export PATH=~/tools:$PATH
 
      Check:
-       age --version              (should print v1.3.2)
+       age --version              (should print v1.4.0)
        ssss-combine -v            (prints the ssss version)
 
      The "export PATH" line only lasts for this terminal window. In a new
@@ -301,7 +305,7 @@ If the shares were made in hex mode (the note on each share says so), use
 
      key.txt holds one line starting with AGE-SECRET-KEY-. If it starts
      with AGE-SECRET-KEY-PQ- it is a post-quantum key. That needs age 1.3
-     or newer; the version here (1.3.2) is fine. An older age that came
+     or newer; the version here (1.4.0) is fine. An older age that came
      with the computer may not be.
 
 6.3  What you get: a folder with [list: GPG keys, password-manager export
@@ -430,7 +434,7 @@ Tails 7. On other systems, see 7.4.
        tar -xzf ~/archive/compilers/go/go1.27.4.linux-amd64.tar.gz -C ~/gotool
        export PATH=~/gotool/go/bin:$PATH
        cd ~/build
-       tar -xzf ~/archive/age/age-v1.3.2-source.tar.gz
+       tar -xzf ~/archive/age/age-v1.4.0-source.tar.gz
        cd age
        export GOTOOLCHAIN=local GOFLAGS=-mod=vendor GOPROXY=off CGO_ENABLED=0
        go build -trimpath -o bin/ ./cmd/...
@@ -526,7 +530,7 @@ WITHOUT the vault; the vault is added offline):
      a static program, tests each; then: rm -rf bin && mv bin-new bin)
      The same steps by hand are in section 7.2.
   4. Downloaded by hand and verified:
-       age v1.3.2 from https://github.com/FiloSottile/age/releases
+       age v1.4.0 from https://github.com/FiloSottile/age/releases
          (SHA-256 against the release page; Sigsum proofs per SIGSUM.md)
        Go 1.27.4 from https://go.dev/dl (SHA-256 against the page)
        [Tails ISO from https://tails.net, verified per their instructions]

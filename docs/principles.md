@@ -44,4 +44,4 @@ Honestly, it's mostly for fun: it's where an interest in cryptography meets the 
 
 ## Why passphrase mode, not post-quantum keys
 
-Quantum computers threaten **public-key** cryptography (key files). age's passphrase mode uses scrypt and ChaCha20-Poly1305, symmetric primitives that remain safe against known quantum attacks with a long passphrase (8 diceware words is about 103 bits). The archive still carries age 1.3.x, which supports hybrid post-quantum key files, in case they're ever needed.
+Quantum computers threaten **public-key** cryptography (key files). age's passphrase mode uses scrypt and ChaCha20-Poly1305, symmetric primitives that remain safe against known quantum attacks with a long passphrase (8 diceware words is about 103 bits). The archive still carries age 1.4.0, which supports hybrid post-quantum key files, in case they're ever needed.

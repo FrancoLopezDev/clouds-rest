@@ -114,23 +114,41 @@ The build should start with `Toolchain matches compilers/debs/.` and every test 
 
 The scripts leave steps 5 to 7 to you on purpose, so that you see each check pass.
 
+These are the files you need, all version **1.4.0**:
+
+| File | For |
+|---|---|
+| `age-v1.4.0-linux-amd64.tar.gz` | Most PCs, and Tails: the one recovery normally uses |
+| `age-v1.4.0-linux-arm64.tar.gz` | Newer Raspberry Pi, ARM laptops |
+| `age-v1.4.0-linux-arm.tar.gz` | Older Raspberry Pi |
+| `age-v1.4.0-darwin-amd64.tar.gz` | Intel Macs |
+| `age-v1.4.0-darwin-arm64.tar.gz` | Apple Silicon Macs (M1 and later) |
+| `age-v1.4.0-windows-amd64.zip` | Windows PCs |
+| `age-v1.4.0-source.tar.gz` | The source code, to rebuild age |
+
+Each one has a matching `.proof` file, and there's one `SIGSUM.md`: 15 files in total. This downloads them all:
+
 ```sh
 mkdir age
 cd age
-BASE=https://github.com/FiloSottile/age/releases/download/v1.3.2
-for f in linux-amd64 linux-arm64 linux-arm darwin-amd64 source; do
-  wget "$BASE/age-v1.3.2-$f.tar.gz" "$BASE/age-v1.3.2-$f.tar.gz.proof"
+BASE=https://github.com/FiloSottile/age/releases/download/v1.4.0
+for f in linux-amd64.tar.gz linux-arm64.tar.gz linux-arm.tar.gz \
+         darwin-amd64.tar.gz darwin-arm64.tar.gz windows-amd64.zip source.tar.gz; do
+  wget "$BASE/age-v1.4.0-$f" "$BASE/age-v1.4.0-$f.proof"
 done
-wget https://raw.githubusercontent.com/FiloSottile/age/v1.3.2/SIGSUM.md
-sha256sum *.tar.gz
+wget https://raw.githubusercontent.com/FiloSottile/age/v1.4.0/SIGSUM.md
+ls | wc -l                      # 15
+sha256sum *.tar.gz *.zip
 cd ..
 ```
 
-Compare each line with the hash shown next to that file on the [age v1.3.2 release page](https://github.com/FiloSottile/age/releases/tag/v1.3.2). If one differs, delete that file and don't use it. For a stronger check, `SIGSUM.md` explains how to use the `.proof` files.
+Compare each line with the hash shown next to that file on the [age v1.4.0 release page](https://github.com/FiloSottile/age/releases/tag/v1.4.0). If one differs, delete that file and don't use it. For a stronger check, `SIGSUM.md` explains how to use the `.proof` files.
 
-A newer age works too, but the recovery README names 1.3.2 throughout, so you'd have to change it there. If you download by hand, take `age-v1.3.2-source.tar.gz`, not GitHub's automatic "Source code" files: those can't be built offline.
+A newer age should work too, but the recovery README names 1.4.0 throughout, so you'd have to change it there. If you download by hand, take `age-v1.4.0-source.tar.gz`, not GitHub's automatic "Source code" files: those can't be built offline.
 
 **6. Download Go, and check it**
+
+You need one file, **`go1.27.4.linux-amd64.tar.gz`**. It rebuilds age, for this and every other kind of computer.
 
 ```sh
 mkdir compilers/go
@@ -185,7 +203,7 @@ Copy `archive/` and `clouds-rest/docs/vault.md` to a USB drive, and start [Tails
 
 ## Status
 
-Tested on Tails 7.17.1, offline: checksum verification, the static tools, installing the compilers from the archive, rebuilding the tools from source, and building age 1.3.2 with the archived Go.
+Tested on Tails 7.17.1, offline: checksum verification, the static tools, installing the compilers from the archive, rebuilding the tools from source, and building age (then 1.3.2) with the archived Go. The archive has since moved to age 1.4.0.
 
 ## Known pitfalls
 
@@ -196,7 +214,7 @@ Tested on Tails 7.17.1, offline: checksum verification, the static tools, instal
 - **Build on Debian matching your Tails release** (Tails 7 is Debian 13). Ubuntu packages are not reliably installable on Tails.
 - **ssss 0.5 doesn't compile from the author's tarball** on a modern toolchain. It needs Debian's patches, which `dpkg-source -x` applies.
 - **par2cmdline 0.8.1 crashes on one-character file names.** Use normal names.
-- **Debian 13's own age is 1.2.x, which has no post-quantum support.** Use the author's 1.3.x release in `age/`.
+- **Debian 13's own age is 1.2.x, which has no post-quantum support.** Use the author's 1.4.0 release in `age/`.
 - **Static binaries change with every glibc update.** Refresh `compilers/` and rebuild `bin/` together.
 - **On Tails, installing .debs offline needs three workarounds** (the `_apt` permissions, `trusted=yes`, and Tails' Additional Software hook). They're explained in the archive README, section 7.1.
 - **In `set -o pipefail` scripts, `cmd | head -1` can kill `cmd` with SIGPIPE** and exit silently. Capture the output first.
