@@ -142,7 +142,7 @@ sha256sum *.tar.gz *.zip
 cd ..
 ```
 
-Compare each line with the hash shown next to that file on the [age v1.4.0 release page](https://github.com/FiloSottile/age/releases/tag/v1.4.0). If one differs, delete that file and don't use it. For a stronger check, `SIGSUM.md` explains how to use the `.proof` files.
+Compare each line with the hash shown next to that file on the [age v1.4.0 release page](https://github.com/FiloSottile/age/releases/tag/v1.4.0). If one differs, delete that file and don't use it. There's a stronger check at the end of step 6.
 
 A newer age should work too, but the recovery README names 1.4.0 throughout, so you'd have to change it there. If you download by hand, take `age-v1.4.0-source.tar.gz`, not GitHub's automatic "Source code" files: those can't be built offline.
 
@@ -158,25 +158,61 @@ sha256sum compilers/go/*.tar.gz
 
 Compare it with the hash on [go.dev/dl](https://go.dev/dl/) (look under "Archived versions" if it isn't near the top).
 
+**Recommended: check age's signatures too.** The hashes come from the same page as the files, so they can't show whether that page was tampered with. The `.proof` files can: they show that age's author signed each file, and that the signature is in a public log. Run this from `archive/`:
+
+```sh
+mkdir -p /tmp/gotool
+tar -xzf compilers/go/go1.27.4.linux-amd64.tar.gz -C /tmp/gotool
+GOBIN=/tmp/gotool/bin /tmp/gotool/go/bin/go install sigsum.org/sigsum-go/cmd/sigsum-verify@v0.13.1
+
+cd age
+grep '^ssh-ed25519' SIGSUM.md > /tmp/age-key.pub
+for f in *.tar.gz *.zip; do
+  /tmp/gotool/bin/sigsum-verify -k /tmp/age-key.pub -P sigsum-generic-2025-1 "$f.proof" < "$f" && echo "OK  $f"
+done
+cd ..
+```
+
+It should print seven `OK` lines. The first part builds the checking tool in `/tmp`, outside your archive.
+
 **7. Download the specifications**
 
 ```sh
 mkdir -p docs/specs
 cp ../clouds-rest/specs/SOURCES.txt docs/specs/
 wget -P docs/specs -i docs/specs/SOURCES.txt
-ls docs/specs | wc -l
 ```
 
-The last command should print `25`. Open one or two files to make sure they're documents, not error pages.
+Their publishers don't provide hashes, but nothing here gets run. Check that they arrived as real documents, and that the word list you'll choose your passphrase from is complete:
 
-**8. Add the recovery README**
+```sh
+ls docs/specs | wc -l                                          # 25
+file docs/specs/*.txt docs/specs/*.md | grep HTML              # nothing (HTML here means an error page)
+file docs/specs/*.pdf                                          # three PDF documents
+cut -f2 docs/specs/eff_large_wordlist.txt | sort -u | wc -l    # 7776
+```
+
+**8. Add the recovery README, and fill it in**
 
 ```sh
 cp ../clouds-rest/template/README.txt .
+grep -n '<<FILL' README.txt      # lists every place to fill in, with its line number
 nano README.txt
 ```
 
-Fill in your own details where you see `[brackets]`. Some, such as the test date and the number of words in the passphrase, have to wait for Part 2. Leave the ones inside commands and program output alone (`[trusted=yes]`, `Share [1/3]`).
+Replace each `<<FILL IN: ...>>`, including the `<<` and `>>`:
+
+| What | When |
+|---|---|
+| Archive version | Now. Set it to the final date just before you burn |
+| Contact details, for whoever finds the disc | Now |
+| Who holds the shares | Now |
+| What's in the vault | Now |
+| Where the copies and the spare drive are | Now |
+| Tested with (Tails version and date) | After testing in Part 2 |
+| Number of words in the passphrase | When you choose it, in Part 2 |
+
+Run the `grep` again at any time to see what's left. When it prints nothing, the README is finished.
 
 **9. Check that nothing is missing**
 
@@ -196,7 +232,7 @@ Copy `archive/` and `clouds-rest/docs/vault.md` to a USB drive, and start [Tails
 2. **Test the ready-made tools** (README section 4).
 3. **Test the fallback:** install the compilers, rebuild the tools, and build age with Go (README 7.1 to 7.3).
 4. **Rehearse with fake data** ([docs/vault.md](docs/vault.md)). When that works, make the real vault, starting from a clean copy of the archive.
-5. **Finalize** (end of README section 9), in this order: par2, then `scripts/checksums.sh create`, which prints the fingerprint to write on paper, then the ISO.
+5. **Finalize** (end of README section 9). First make sure that `grep -n '<<FILL' README.txt` prints nothing. Then, in this order: par2 (first for the vault alone, then for everything), then `scripts/checksums.sh create`, which prints the fingerprint to write on paper, then the ISO.
 6. **Burn it and make the USB copies**, then check every copy with README section 3, **including the paper fingerprint**.
 
 **Keep `compilers/` and `bin/` in step:** static binaries contain their own copy of the C library, so whenever you refresh the compiler packages, rebuild `bin/` in the same sitting.
