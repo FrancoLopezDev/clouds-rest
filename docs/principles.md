@@ -15,7 +15,7 @@ Honestly, it's mostly for fun: it's where an interest in cryptography meets the 
 2. **Resists technological obsolescence for at least 50 years.**
    A spare Blu-ray drive is stored alongside, plus copies on USB drives. The tools are layered (static binaries, source, compilers, specifications) so there's always a fallback.
 3. **Secure against sophisticated attacks.**
-   Assume a nation-state adversary. The private data never touches an internet-connected device.
+   Assume that whoever finds or steals a copy is highly capable. The private data never touches an internet-connected device. (The computer that builds the archive is trusted: see the pitfalls in the [README](../README.md).)
 4. **Recovery is easy and intuitive.**
    Copies exist in several locations. A plain-text `README.txt` gives step-by-step instructions.
 5. **Recovery is possible without me.**
@@ -31,7 +31,7 @@ Honestly, it's mostly for fun: it's where an interest in cryptography meets the 
 
 | | How |
 |---|---|
-| **Confidentiality** | age encryption (scrypt-based passphrase); the passphrase exists only as Shamir shares and in memory; offline handling on Tails |
+| **Confidentiality** | age encryption (scrypt-based passphrase); the passphrase is split into Shamir shares (whether to keep a copy of it is your choice); offline handling on Tails |
 | **Integrity** | SHA-256 for every file, anchored by a paper fingerprint of the list (kept with each share); par2 repair data (itself covered by the list); age detects any tampering with the vault |
 | **Availability** | 3-2-1 copies (several locations, two media types); layered tools; written specifications |
 

@@ -29,7 +29,7 @@
 # Every command is printed before it runs (lines starting with "+").
 #
 # Afterwards: replace bin/ with OUTDIR yourself. Make the checksums only when
-# the whole archive is final (archive README, section 9). (A rebuild never
+# the whole archive is final (the guide, step 8). (A rebuild never
 # matches the old bin/ byte for byte - busybox, for one, records its build
 # time - so the tests above are the check, not a comparison.)
 
@@ -220,5 +220,5 @@ echo
 if [[ "${FINAL##*/}" == bin-new ]]; then
     echo "Next, on a first build:   mv bin-new bin"
     echo "To replace an older bin/: rm -rf bin && mv bin-new bin"
-    echo "Make the checksums only when the whole archive is final (archive README, section 9)."
+    echo "Make the checksums only when the whole archive is final (step 8 of the guide)."
 fi

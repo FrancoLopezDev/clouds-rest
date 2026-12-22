@@ -15,7 +15,7 @@
 #         files (they could point anywhere).
 #
 # verify  reports, and fails on, any of:
-#   FINGERPRINT MISMATCH  SHA256SUMS.txt is not the one you wrote on paper
+#   FINGERPRINT MISMATCH  the fingerprint you typed is not that of SHA256SUMS.txt
 #   FAILED      a file changed (damaged or edited) since 'create'
 #   MISSING     a file was deleted or moved
 #   NEW         a file was added (whatever its name)
@@ -35,7 +35,7 @@ LIST="SHA256SUMS.txt"
 COPY="SHA256SUMS-copy.txt"
 MODE="${1:-}"
 DIR="${2:-.}"
-EXPECT="${3:-}"
+EXPECT="$(printf '%s' "${@:3}" | tr -d '[:space:]')"   # may be typed in groups, with gaps
 
 die() { echo "error: $*" >&2; exit 1; }
 
@@ -81,10 +81,14 @@ verify)
     # 0. The list itself: is it the one written on paper?
     if [[ -n "$EXPECT" ]]; then
         if [[ "${EXPECT,,}" != "$actual" ]]; then
-            echo "FINGERPRINT MISMATCH: $LIST is not the list your paper note describes."
-            echo "  expected $EXPECT"
-            echo "  actual   $actual"
-            echo "Do not trust or run anything in this folder. Try another copy."
+            echo "FINGERPRINT MISMATCH"
+            echo "  you typed:  $(sed 's/..../& /g; s/ $//' <<<"${EXPECT,,}")"
+            echo "  this copy:  $(sed 's/..../& /g; s/ $//' <<<"$actual")"
+            echo "First check your typing: compare the two lines, group by group."
+            echo "One wrong character is enough. Also check that the date on the note"
+            echo "is the same as \"Archive version\" in README.txt."
+            echo "If they really differ, this copy was damaged or altered: do not run"
+            echo "anything from it. Try another copy."
             exit 1
         fi
         echo "Fingerprint matches the paper note."

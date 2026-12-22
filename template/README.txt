@@ -40,6 +40,11 @@ from its own USB stick or disc, and it leaves nothing behind. When Tails
 starts, do NOT connect to a network and do NOT unlock Persistent Storage
 (if it offers): then everything is erased when you shut down.
 
+The disc is a Blu-ray disc, so it needs a Blu-ray drive. A DVD or CD drive
+cannot read it. An external USB Blu-ray drive works, and nothing needs to be
+installed: the disc opens like a USB stick. The copies on USB drives need no
+special drive.
+
 Only have a Windows PC? It works too, but not from inside Windows: most of
 the programs here need Linux. Start the PC from a Tails USB stick instead.
 
@@ -56,8 +61,7 @@ commands.
   SHA256SUMS.txt      fingerprints of every file, to detect damage and
                       tampering (section 3)
   SHA256SUMS-copy.txt a spare copy of that list
-  recovery.par2       repair data: can rebuild damaged files (section 3)
-  recovery.vol*.par2
+  repair/             repair data: can rebuild damaged files (section 3)
 
   vault/
     vault.tar.gz.age  THE PRIVATE DATA (encrypted with "age")
@@ -91,14 +95,16 @@ commands.
 
   compilers/          WHAT YOU NEED TO REBUILD THE TOOLS (section 7)
     debs/               C compiler (gcc), make, etc. as Debian 13 packages,
-                        plus xorriso (builds the archive ISO, section 9)
+                        plus xorriso (makes new discs)
     go/                 Go compiler 1.27.4 (for rebuilding age)
     CONTENTS.txt        list of the packages
 
   docs/specs/         written specifications of the file formats and the
                       cryptography (for section 8)
+  docs/clouds-rest/   how to make a NEW archive (section 9). You do NOT need
+                      it to open this one.
 
-  scripts/            how this archive was made (section 9)
+  scripts/            programs that check and rebuild this archive
 
 
 ------------------------------------------------------------------------------
@@ -113,12 +119,15 @@ nobody could change along with the archive.
 
 3.1  Copy the whole archive into your home folder first. A disc is read-only
      (repairs need a writable copy), and the rest of this file assumes the
-     archive is at ~/archive. Find where the disc/drive appeared (on Tails:
-     /media/amnesia/<name>), then:
+     archive is at ~/archive. Open the disc/drive once in the Files app, and
+     find where it appeared (on Tails: /media/amnesia/<name>). The disc is
+     called DATA_ARCHIVE. If you use a USB drive, type its name instead:
 
        mkdir ~/archive
        cp -r /media/amnesia/DATA_ARCHIVE/. ~/archive/
        cd ~/archive
+
+     The copy takes a few minutes and prints nothing until it is done.
 
 3.2  Compare the archive with the FINGERPRINT on a paper note (64 letters and
      digits). First check the DATE on the note: it must be the same as
@@ -131,7 +140,8 @@ nobody could change along with the archive.
      One note is enough to go on, but two agreeing notes rule out a single
      altered note.
 
-     Type the fingerprint in place of <FINGERPRINT>, keeping the two spaces:
+     Type the fingerprint in place of <FINGERPRINT>, as one long word (without
+     the gaps, if the note shows it in groups). Keep the two spaces after it:
 
        echo "<FINGERPRINT>  SHA256SUMS.txt" | sha256sum -c
 
@@ -165,10 +175,21 @@ nobody could change along with the archive.
 
        bash scripts/checksums.sh verify .
 
-     It must end with "ALL OK: ... nothing missing, nothing added."
+     It must say "ALL OK: ... nothing missing, nothing added." Then it adds
+     "BUT: the list itself was NOT checked". That is normal here: you have
+     already checked the list, in 3.2.
      (sha256sum is part of every Linux. On macOS use shasum -a 256 instead.
       Never use bin/busybox for these checks: it is one of the files being
       checked. If this computer has no sha256sum, use another computer.)
+
+     Does it list only NEW files with names like "System Volume Information",
+     ".Trash-1000", ".Spotlight-V100", ".fseventsd" or "._something"? Another
+     computer left those on a USB drive. They do no harm: delete them from
+     ~/archive, and check again.
+
+     Once both say ALL OK, you can eject the disc and put it away. From here
+     on, everything uses the copy in ~/archive. (If the disc is "busy", run
+     cd ~ and try again. Leave the Tails USB stick in.)
 
 3.4  If anything FAILED: try another copy first (there are several, see
      section 9). If every copy is damaged, repair - but ONLY after 3.2 said
@@ -178,21 +199,23 @@ nobody could change along with the archive.
      First delete every .par2 file that 3.3 named as FAILED (par2 works
      with the remaining ones). Then:
 
+       cd ~/archive
        chmod +x bin/par2
-       bin/par2 verify recovery.par2
-       bin/par2 repair recovery.par2
+       bin/par2 repair -B "$PWD" repair/*.par2
 
      par2 can rebuild damaged or missing files as long as the damage is
-     smaller than the repair data (about 10% of the archive). It keeps each
-     damaged original as <name>.1 - delete those. Then run both checks of
-     3.3 again; both must say ALL OK. If bin/par2 itself is damaged, take
-     par2 from another copy (after that copy passes 3.2).
+     smaller than the repair data (about 10% of the archive). The repaired,
+     good file gets the original name. The damaged one is kept as <name>.1:
+     delete those. Then run both checks of 3.3 again; both must say ALL OK.
+     (Only the .par2 files that you deleted yourself may still be reported as
+     missing.) If bin/par2 itself is damaged, take par2 from another copy
+     (after that copy passes 3.2).
 
      If it says "Repair is not possible", there is too much damage to repair
      everything. The private data has its own, much stronger repair data, so
      repair just that:
 
-       bin/par2 repair vault/vault.par2
+       bin/par2 repair vault/*.par2
        grep ' ./vault/vault.tar.gz.age$' SHA256SUMS.txt | sha256sum -c
 
      It must print:   ./vault/vault.tar.gz.age: OK
@@ -220,22 +243,23 @@ nobody could change along with the archive.
        tar -xzf ~/archive/age/age-v1.4.0-linux-amd64.tar.gz -C /tmp
        cp /tmp/age/age /tmp/age/age-keygen ~/tools/
        chmod +x ~/tools/*
+       echo 'export PATH=~/tools:$PATH' >> ~/.bashrc
        export PATH=~/tools:$PATH
 
      Check:
        age --version              (should print v1.4.0)
        ssss-combine -v            (prints the ssss version)
 
-     The "export PATH" line only lasts for this terminal window. In a new
-     window, run it again. Copy only the programs named above, never
-     "everything in bin/": a file added by someone else would then run in
-     place of a normal command.
+     The last two lines let the computer find these programs, in this window
+     and in new ones. Copy only the programs named above, never "everything
+     in bin/": a file added by someone else would then run in place of a
+     normal command.
 
 4.3  Problems:
        "Permission denied"   -> run:  chmod +x ~/tools/*
        "Exec format error"   -> wrong kind of computer (4.1), or the file
                                 is damaged (section 3)
-       "command not found"   -> run the export PATH line again
+       "command not found"   -> run:  export PATH=~/tools:$PATH
 
      Still not working? Go to section 7.
 
@@ -260,13 +284,15 @@ share, the archive FINGERPRINT (section 3.2), and the archive version date.
 
 Do all of this offline, as described in section 1.
 
-Before using a share, check you copied it correctly. Run this, paste or
-type the share, press Enter:
+First check that you can type each share correctly. Run this command. It
+asks for a share: type it from the note, starting with the label, without
+spaces, and press Enter:
 
-    read -r s; printf '%s' "$s" | sha256sum | cut -c1-8
+    read -rp "Type the share, then press Enter: " s; printf '%s' "$s" | sha256sum | cut -c1-8
 
-The 8 characters it prints must match the CHECK code on that share's note.
-(Typing the share at "read" keeps it out of the terminal's history.)
+It answers with 8 characters. They must be the same as the CHECK code on
+that note. If not, there is a typing mistake: try again. Do this once for
+each of your three shares. (No CHECK code on the note? Skip this step.)
 
 With the tools set up (section 4), run:
 
@@ -277,7 +303,7 @@ It shows:
     Enter 3 shares separated by newlines:
     Share [1/3]:
 
-Type or paste each share exactly (including the number and dash at the
+Type each share exactly (including the label, number and dashes at the
 front) and press Enter after each one. Any 3 different shares work, in any
 order. It then prints:
 
@@ -305,7 +331,8 @@ of the passphrase: use them in the same way.
 
        mkdir ~/vault && cd ~/vault
        age -d -o vault.tar.gz ~/archive/vault/vault.tar.gz.age
-            (it asks for the passphrase: type it exactly, spaces included)
+            (it asks for the passphrase: type it exactly, spaces included.
+             Nothing shows while you type. No message means it worked.)
        tar -xzf vault.tar.gz
 
      If it says "incorrect passphrase", check spelling, spaces and capital
@@ -314,7 +341,9 @@ of the passphrase: use them in the same way.
 
 6.2  What you get: a folder with
        <<FILL IN: for example GPG keys, passwords, ID scans>>
-     Start with INDEX.txt inside it: it explains every file.
+     Start with INDEX.txt inside it: it explains every file. If there is also
+     a SHA256SUMS.txt, it is only for checking that the files are undamaged:
+       sha256sum -c --quiet SHA256SUMS.txt && echo "ALL OK"
 
 6.3  Clean up when finished. On Tails without Persistent Storage, shutting
      down erases vault.tar.gz, the unpacked folder and everything typed.
@@ -350,7 +379,8 @@ Tails 7. On other systems, see 7.4.
        A="-o Dir::Etc::sourcelist=/tmp/archive.list -o Dir::Etc::sourceparts=- -o Acquire::Languages=none"
        sudo apt-get $A update
 
-       # 3. Skip Tails' "Additional Software" helper, which would otherwise
+       # 3. Skip Tails' "Additional Software" helper (called "Debian
+       #    Packages" since Tails 7.19), which would otherwise
        #    crash ("KeyError ... asp-pre-apt") because it looks the packages
        #    up in Tails' normal, online package lists.
        mkdir -p /tmp/empty-apt-conf.d
@@ -359,7 +389,7 @@ Tails 7. On other systems, see 7.4.
 
        gcc --version              (should print 14.2.0)
 
-     To build a new archive ISO (section 9), install xorriso the same way:
+     To make new discs, install xorriso the same way:
        sudo APT_CONFIG=/tmp/offline-apt.conf apt-get $A install xorriso
 
      "trusted=yes" (spell it exactly) is fine here ONLY because section 3.2
@@ -401,6 +431,7 @@ Tails 7. On other systems, see 7.4.
        dpkg-source -x ~/archive/source/ssss/ssss_*.dsc
        cd ssss-*/
        make ssss-split LDFLAGS=-static
+       ./ssss-split -v            (should print Version: 0.5)
        cp ssss-split ~/tools/ssss-split
        cp ssss-split ~/tools/ssss-combine
        cd ~/build
@@ -409,6 +440,7 @@ Tails 7. On other systems, see 7.4.
        dpkg-source -x ~/archive/source/paperkey/paperkey_*.dsc
        cd paperkey-*/
        ./configure LDFLAGS=-static && make
+       ./paperkey --version
        cp paperkey ~/tools/
        cd ~/build
 
@@ -416,6 +448,7 @@ Tails 7. On other systems, see 7.4.
        dpkg-source -x ~/archive/source/par2/par2cmdline_*.dsc
        cd par2cmdline-*/
        ./configure LDFLAGS=-static && make
+       ./par2 --version
        cp par2 ~/tools/
        cd ~/build
 
@@ -425,10 +458,12 @@ Tails 7. On other systems, see 7.4.
 
      No dpkg-source? It only unpacks the source and applies Debian's fixes.
      By hand (ssss shown; same idea for the others):
+       cd ~/build
        tar -xzf ~/archive/source/ssss/ssss_*.orig.tar.gz
        tar -xJf ~/archive/source/ssss/ssss_*.debian.tar.xz -C ssss-*/
        cd ssss-*/
        for p in $(cat debian/patches/series); do patch -p1 < debian/patches/$p; done
+     Then go on with the "make" line for that tool, above.
      (ssss MUST have Debian's fixes applied, or it will not compile.)
 
 7.3  Rebuild age with the Go compiler (any 64-bit Linux PC; no admin
@@ -437,13 +472,15 @@ Tails 7. On other systems, see 7.4.
        mkdir -p ~/gotool
        tar -xzf ~/archive/compilers/go/go1.27.4.linux-amd64.tar.gz -C ~/gotool
        export PATH=~/gotool/go/bin:$PATH
-       cd ~/build
+       mkdir -p ~/build && cd ~/build
        tar -xzf ~/archive/age/age-v1.4.0-source.tar.gz
        cd age
        export GOTOOLCHAIN=local GOFLAGS=-mod=vendor GOPROXY=off CGO_ENABLED=0
        go build -trimpath -o bin/ ./cmd/...
        bin/age --version
        cp bin/age bin/age-keygen ~/tools/
+
+     The last line replaces the ready-made age with the one you just built.
 
      The "export GOTOOLCHAIN=local GOPROXY=off" line is REQUIRED offline.
      Without it, Go tries to download things from the internet and fails
@@ -516,62 +553,25 @@ Refresh schedule:
   - Every year:     run section 3 on one copy; do a test decrypt on an
                     offline machine
   - Every 3 years:  rewrite USB drives (flash slowly loses data unpowered)
-  - Every 5-10 yrs: rebuild the tools on a current OS (below), burn new
-                    discs, retire the oldest copies
-  - When rebuilding: update "Archive version" at the top of this file
+  - Every 5-10 yrs: make a new archive (below), retire the oldest copies
 
-How this archive was made (on an internet-connected Debian 13 machine,
-WITHOUT the vault; the vault is added offline):
-  1. scripts/download-sources.sh     Debian source packages -> source/
-  2. scripts/download-compilers.sh   compiler packages -> compilers/debs/
-     (both use their own private apt setup that trusts only Debian's
-     official archive and its signing key)
-  3. scripts/build-static.sh         static binaries -> bin-new/
-     (checks the installed compilers are exactly those in compilers/debs,
-     builds paperkey, ssss, par2 and busybox from source/, checks each is
-     a static program, tests each; then: rm -rf bin && mv bin-new bin)
-     The same steps by hand are in section 7.2.
-  4. Downloaded by hand and verified:
-       age v1.4.0 from https://github.com/FiloSottile/age/releases
-         (SHA-256 against the release page; Sigsum proofs per SIGSUM.md)
-       Go 1.27.4 from https://go.dev/dl (SHA-256 against the page)
-  (The checksums and repair files are made last, offline: see below.)
+Making a new archive, new discs or a new vault: follow the guide on this
+disc, from beginning to end:
 
-Keep compilers/ and bin/ in step: when rebuilding, run steps 2 and 3 in
-the same sitting. The binaries contain their own copy of the C library, so
-they must be built with exactly the compiler packages that are archived;
-build-static.sh refuses to build if they differ.
+    docs/clouds-rest/docs/how-to-make-an-archive.md
 
-Then, offline, after vault/ and README.txt are final (search this file for
-"<<": nothing should be left to fill in), in this order:
-    rm -f SHA256SUMS.txt SHA256SUMS-copy.txt recovery*.par2 vault/*.par2
-    bin/par2 create -r100 vault/vault.par2 vault/vault.tar.gz.age
-    (repair data for the vault alone: 100%, enough to rebuild all of it)
-    bin/par2 create -r10 -R recovery.par2 .
-    (-R = everything, recursively; 10% repair data. Takes a few minutes.)
-    bash scripts/checksums.sh create
-    (lists every file, repair files included, and prints the FINGERPRINT.
-     Write the fingerprint and date on every share note, and on one note
-     you keep yourself, apart from the archive copies. Any later change
-     to the archive means a new fingerprint and new notes.)
-    cd ~
-    xorriso -as mkisofs -R -J -V DATA_ARCHIVE -o ~/archive.iso ~/archive
-    (Not from inside the archive, or the image ends up in it. -R keeps Linux
-     file permissions, -J makes it readable on Windows. xorriso comes from
-     compilers/debs, section 7.1.)
-Burn archive.iso to disc with Brasero ("Burn Image", included in Tails) or:
-    xorriso -as cdrecord -v dev=/dev/sr0 ~/archive.iso
-M-Disc BD-R needs a burner that supports M-Disc.
-Check the ISO and every burned disc with section 3 before storing it.
+What this archive was made from:
+  source/, compilers/   Debian's official archive, checked with Debian's
+                        signing key (scripts/download-*.sh)
+  bin/                  built from source/ with the compilers in
+                        compilers/debs (scripts/build-static.sh). Always
+                        refresh both together: the programs contain their own
+                        copy of the C library.
+  age/                  https://github.com/FiloSottile/age/releases, v1.4.0
+  compilers/go/         https://go.dev/dl, Go 1.27.4
 
-The shares for a NEW vault: create them offline on Tails (with bin/ssss-split,
-or with ssss rebuilt there from source/, section 7.2), and test them against
-the vault before handing them out - see the vault procedure (docs/vault.md in
-the Clouds Rest project). In short: copy each share onto its paper or steel,
-type them all back from those copies, combine two different groups of three
-that together use all five, and decrypt the real vault file from the final
-disc with the result. Only then destroy the plaintext and the passphrase
-paper, and hand out the shares. Write every password that items inside the
-vault need (such as GPG key passphrases) in the vault's INDEX.txt.
+Any change to the archive means new repair data, new checksums, and a new
+fingerprint on every note. A new passphrase means a new vault and new shares:
+then destroy every old disc, share and note.
 
 ==============================================================================
