@@ -55,26 +55,131 @@ The archive's contents (binaries, packages, sources, specs) are **not** in this 
 
 ## Quick start
 
-On an internet-connected **Debian 13** machine (Tails 7 is built on Debian 13):
+You work with **two folders**, side by side:
+
+- **`clouds-rest/`** is the kit: this repository. You copy things out of it, and never build inside it.
+- **`archive/`** is what you're building. It ends up on the disc. **Run every command below from inside it.**
+
+And with three documents, one after the other:
+
+| Stage | Follow |
+|---|---|
+| Part 1: build the archive (online) | This page |
+| Part 2: test, add the vault, burn (offline) | This page, which points to the archive's own `README.txt` and to [docs/vault.md](docs/vault.md) |
+| Recovering from a finished disc | Only the archive's `README.txt` |
+
+### Part 1: build the archive
+
+You need an internet-connected **Debian 13** machine (Tails 7 is built on Debian 13). Your secrets are not involved yet; they never touch this machine.
+
+**1. Update Debian and install what the build needs**
 
 ```sh
-mkdir archive && cd archive
-cp -r /path/to/clouds-rest/scripts .
-sudo apt install build-essential libgmp-dev dpkg-dev
-scripts/download-sources.sh          # -> source/
-scripts/download-compilers.sh        # -> compilers/debs/
-scripts/build-static.sh              # -> bin-new/   (then: mv bin-new bin)
-# by hand, verifying each: age release -> age/, Go -> compilers/go/, specs -> docs/specs/
-cp /path/to/clouds-rest/template/README.txt .   # fill in your details
+sudo apt update && sudo apt full-upgrade
+sudo apt install git wget build-essential libgmp-dev dpkg-dev
 ```
 
-Then, on **Tails, offline**:
+Don't skip the update: step 4 stops if your installed compilers aren't the current versions.
 
-1. Copy the archive to `~/archive`, check it and test the static tools (archive README sections 3 and 4).
-2. Test the fallback: install the compilers from the archive, rebuild from source, and build age with Go (README section 7).
-3. Rehearse the vault with fake data ([docs/vault.md](docs/vault.md)), then build the real one.
-4. Finalize exactly as in archive README section 9: par2 **first**, then `scripts/checksums.sh create` (which lists the par2 files too and prints the fingerprint for the share notes), then the ISO.
-5. Burn, copy to USB drives, and check every copy with archive README section 3, **including the paper fingerprint**.
+**2. Make the two folders**
+
+```sh
+git clone https://github.com/FrancoLopezDev/clouds-rest.git
+mkdir archive
+cd archive
+cp -r ../clouds-rest/scripts .
+```
+
+The scripts are copied because they go on the disc too: they're needed to check and rebuild the archive offline. Stay in `archive/` from here on.
+
+**3. Download the source code and the compilers**
+
+```sh
+scripts/download-sources.sh
+scripts/download-compilers.sh
+```
+
+Each one should finish with `Done.` You now have `source/` and `compilers/`.
+
+**4. Build the tools**
+
+```sh
+scripts/build-static.sh
+mv bin-new bin
+```
+
+The build should start with `Toolchain matches compilers/debs/.` and every test should say `OK`. If it reports a version mismatch, repeat step 1, move `compilers/` out of the way, and run `scripts/download-compilers.sh` and the build again.
+
+**5. Download age, and check it yourself**
+
+The scripts leave steps 5 to 7 to you on purpose, so that you see each check pass.
+
+```sh
+mkdir age
+cd age
+BASE=https://github.com/FiloSottile/age/releases/download/v1.3.2
+for f in linux-amd64 linux-arm64 linux-arm darwin-amd64 source; do
+  wget "$BASE/age-v1.3.2-$f.tar.gz" "$BASE/age-v1.3.2-$f.tar.gz.proof"
+done
+wget https://raw.githubusercontent.com/FiloSottile/age/v1.3.2/SIGSUM.md
+sha256sum *.tar.gz
+cd ..
+```
+
+Compare each line with the hash shown next to that file on the [age v1.3.2 release page](https://github.com/FiloSottile/age/releases/tag/v1.3.2). If one differs, delete that file and don't use it. For a stronger check, `SIGSUM.md` explains how to use the `.proof` files.
+
+A newer age works too, but the recovery README names 1.3.2 throughout, so you'd have to change it there. If you download by hand, take `age-v1.3.2-source.tar.gz`, not GitHub's automatic "Source code" files: those can't be built offline.
+
+**6. Download Go, and check it**
+
+```sh
+mkdir compilers/go
+wget -P compilers/go https://go.dev/dl/go1.27.4.linux-amd64.tar.gz
+sha256sum compilers/go/*.tar.gz
+```
+
+Compare it with the hash on [go.dev/dl](https://go.dev/dl/) (look under "Archived versions" if it isn't near the top).
+
+**7. Download the specifications**
+
+```sh
+mkdir -p docs/specs
+cp ../clouds-rest/specs/SOURCES.txt docs/specs/
+wget -P docs/specs -i docs/specs/SOURCES.txt
+ls docs/specs | wc -l
+```
+
+The last command should print `25`. Open one or two files to make sure they're documents, not error pages.
+
+**8. Add the recovery README**
+
+```sh
+cp ../clouds-rest/template/README.txt .
+nano README.txt
+```
+
+Fill in your own details where you see `[brackets]`. Some, such as the test date and the number of words in the passphrase, have to wait for Part 2. Leave the ones inside commands and program output alone (`[trusted=yes]`, `Share [1/3]`).
+
+**9. Check that nothing is missing**
+
+```sh
+ls              # README.txt  age  bin  compilers  docs  scripts  source
+ls bin          # busybox  paperkey  par2  ssss-combine  ssss-split
+ls compilers    # CONTENTS.txt  debs  go
+```
+
+There are no checksums yet. They're made at the very end, when nothing will change any more.
+
+### Part 2: test it, add the vault, burn it
+
+Copy `archive/` and `clouds-rest/docs/vault.md` to a USB drive, and start [Tails](https://tails.net) **offline**, with an administration password set on its Welcome Screen. "README" below means the archive's own `README.txt`.
+
+1. **Copy the archive to `~/archive`** (README 3.1). Skip the checks in 3.2 and 3.3 for now: they need the final checksums.
+2. **Test the ready-made tools** (README section 4).
+3. **Test the fallback:** install the compilers, rebuild the tools, and build age with Go (README 7.1 to 7.3).
+4. **Rehearse with fake data** ([docs/vault.md](docs/vault.md)). When that works, make the real vault, starting from a clean copy of the archive.
+5. **Finalize** (end of README section 9), in this order: par2, then `scripts/checksums.sh create`, which prints the fingerprint to write on paper, then the ISO.
+6. **Burn it and make the USB copies**, then check every copy with README section 3, **including the paper fingerprint**.
 
 **Keep `compilers/` and `bin/` in step:** static binaries contain their own copy of the C library, so whenever you refresh the compiler packages, rebuild `bin/` in the same sitting.
 
