@@ -1,0 +1,71 @@
+==============================================================================
+ INDEX: WHAT IS IN THIS VAULT, AND WHAT TO DO WITH IT
+==============================================================================
+
+Written by : <<FILL IN: your name>>
+Date       : <<FILL IN: YYYY-MM-DD>>
+
+This was correct on that date. Passwords, accounts and phone numbers may
+have changed since. If there is a newer vault, use that one.
+
+KEEP THIS PRIVATE. Anyone with these files can get into my accounts and
+pretend to be me. Read them offline. Don't email or upload them.
+
+
+------------------------------------------------------------------------------
+ 1. START HERE
+------------------------------------------------------------------------------
+
+If I have died or can't act for myself:
+
+  1. Call   : <<FILL IN: name, how I know them, phone number>>
+  2. Lawyer : <<FILL IN: name and phone number, or "none">>
+  3. The signed original of my will: <<FILL IN: where, or "no will">>
+  4. Get into my phone and email (section 2). Other accounts send their
+     codes there, so keep my phone number active until you are done.
+  5. Contact my banks, insurance and so on. They are listed in:
+     <<FILL IN: file name, such as financial/accounts.txt>>
+
+Ask the lawyer, or whoever handles the estate, before you move money, use
+my accounts or close anything.
+
+
+------------------------------------------------------------------------------
+ 2. HOW TO GET IN
+------------------------------------------------------------------------------
+
+Phone            : <<FILL IN: PIN>>
+Computer         : <<FILL IN: which one, user name, password>>
+Main email       : <<FILL IN: address, and where its password is>>
+Password manager : <<FILL IN: which one, and how to sign in, or "none">>
+
+All other passwords are in:
+  <<FILL IN: file name, such as passwords/passwords.csv>>
+
+If a website also asks for a code, look on my phone first. Then try:
+  <<FILL IN: file name, such as passwords/recovery-codes.txt>>
+
+
+------------------------------------------------------------------------------
+ 3. WHAT EACH FILE IS
+------------------------------------------------------------------------------
+
+<<FILL IN: one line for every file, with its folder, for example:
+  passwords/passwords.csv     all my logins. Opens in any spreadsheet
+  identity/passport.pdf       a scan. The original is in the desk
+>>
+
+
+------------------------------------------------------------------------------
+ 4. FILES THAT NEED THEIR OWN PASSWORD OR PROGRAM
+------------------------------------------------------------------------------
+
+<<FILL IN: for example GPG keys, encrypted disks or crypto wallets. For each:
+what it is for, its password, and how to use it. Or write "none">>
+
+
+------------------------------------------------------------------------------
+ 5. ANYTHING ELSE
+------------------------------------------------------------------------------
+
+<<FILL IN: wishes, messages, things only you know, or "nothing">>

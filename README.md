@@ -55,6 +55,7 @@ More in [docs/principles.md](docs/principles.md).
 | [`scripts/build-static.sh`](scripts/build-static.sh) | Checks the installed compilers match the archived ones, builds static paperkey, ssss, par2 and busybox from those sources, checks they're static (fails closed), and tests them |
 | [`scripts/checksums.sh`](scripts/checksums.sh) | `create` a SHA-256 list of every file and print its fingerprint for paper; `verify` against it, failing on any changed, missing, added or non-regular file |
 | [`template/README.txt`](template/README.txt) | The recovery README that goes **inside** the archive, with placeholders for personal details. It covers checking, recovering, using Tails offline, and rebuilding the tools from source |
+| [`template/INDEX.txt`](template/INDEX.txt) | A fill-in index for **inside** the encrypted vault: who to call, how to get in, and what every file is |
 | [`specs/SOURCES.txt`](specs/SOURCES.txt) | Where to download every specification for `docs/specs/` |
 
 The archive's contents (binaries, packages, sources, specs) are **not** in this repository. The scripts regenerate them.

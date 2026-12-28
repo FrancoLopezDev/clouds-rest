@@ -207,20 +207,15 @@ Now fill in the README:
 
     nano README.txt
 
-In nano, press Ctrl+/, type a line number and press Enter to jump there.
-Replace everything from << to >>. Fill in these now:
+To find the places to fill in, press Ctrl+W, type <<FILL and press Enter.
+Alt+W jumps to the next one. Replace everything from << to >>. Leave these
+three for step 8:
 
-- Line 23: how to reach you, if a stranger finds the disc
-- Line 281: who can help find the people with the shares
-- Line 343: what kinds of files are in the vault
-- Line 546: where the copies are kept
-- Line 547: where a spare Blu-ray drive is kept
+- Archive version
+- Tested with
+- The number of words in the passphrase
 
-Leave these for step 8: line 5 (archive version), line 7 (tested with) and
-line 312 (number of words in the passphrase).
-
-Ctrl+O and Enter save, Ctrl+X leaves. If an answer takes more than one line,
-the numbers after it move down. This shows what is left, and where:
+Ctrl+O and Enter save, Ctrl+X leaves. This shows what is left:
 
     grep -n '<<FILL' README.txt
 
@@ -343,27 +338,31 @@ will use.
 
 ## Step 5. Put your files together
 
-Everything you want to protect goes into one folder, called "contents".
+Everything you want to protect goes into one folder, called "contents". These
+commands make it, with a few folders to start from and a blank INDEX.txt:
 
     mkdir -p ~/vault/contents
     cd ~/vault/contents
+    mkdir passwords identity legal financial digital
+    cp ~/archive/docs/clouds-rest/template/INDEX.txt .
 
-Then do 5A or 5B.
+The folders are only a suggestion. Add, rename or remove them as you like.
+
+Now do 5A or 5B, and then 5.1 and 5.2.
 
 ### 5A. Practice: fake files
 
-    mkdir gpg passwords documents
-    printf 'TEST VAULT - FAKE FILES ONLY\ngpg/ key passphrase: test-key-pass\n' > INDEX.txt
+    mkdir gpg
     export GNUPGHOME="$(mktemp -d)"
     gpg --batch --passphrase 'test-key-pass' --quick-gen-key 'Test Person <test@example.invalid>' ed25519 default never
     gpg --armor --batch --pinentry-mode loopback --passphrase 'test-key-pass' --export-secret-keys > gpg/secret-key.asc
     gpg --armor --export > gpg/public-key.asc
     unset GNUPGHOME
     printf 'title,username,password\nExample,testuser,NotARealPassword1\n' > passwords/passwords.csv
-    cp ~/archive/docs/specs/NIST.FIPS.180-4.pdf documents/fake-passport.pdf
-    ls *
+    cp ~/archive/docs/specs/NIST.FIPS.180-4.pdf identity/fake-passport.pdf
+    find . -type f
 
-You should see: the three folders with a file or two in each.
+You should see: five files, INDEX.txt among them.
 
 ### 5B. For real: your own files
 
@@ -377,18 +376,47 @@ themselves, or destroy it when you are done.
   df -h ~ and look under "Avail". Stay below a tenth of that.
 - Use formats that will still open in 50 years: plain text, CSV, PDF, JPEG,
   PNG. For a password manager, add a plain CSV export.
-- Write an INDEX.txt that says what every file is and how to use it. Your
-  family starts there.
-- Write down every password that something in the vault needs, such as the
-  passphrase of a GPG key. Otherwise they find a key they can't use. It is
-  safe in INDEX.txt, because the vault is encrypted.
 
-### 5.1 Both: list what is in there
+Easy to forget:
+
+- Backup codes for two-factor logins, especially for your main email
+- The PIN of your phone and the password of your computer
+- A list of your banks, loans, insurance and pensions, with contacts
+- Where the paper originals are: will, passport, birth certificate
+- The password of every file or key that has its own
+
+Leave out:
+
+- The vault's own passphrase, and its shares
+- The only copy of anything
+
+### 5.1 Both: fill in INDEX.txt
+
+Your family starts with this file, so write it for someone who is upset and
+not technical. Passwords are safe in it, because the vault is encrypted.
+
+    nano INDEX.txt
+
+Find the places to fill in as in 1.9, with Ctrl+W and <<FILL. For the
+practice run, make up the answers. The fake key's password is test-key-pass,
+and it belongs in section 4.
+
+Then remove the folders you left empty, and check your work:
+
+    find . -type d -empty -delete
+    grep -n '<<FILL' INDEX.txt
+    find . -type f ! -name INDEX.txt ! -name 'SHA256SUMS*' -printf '%P\n' | while read -r f; do grep -qF -- "$f" INDEX.txt || echo "Not in INDEX.txt: $f"; done
+
+You should see: nothing. The second command shows places you haven't filled in.
+The third shows files that INDEX.txt doesn't mention, folder included, such
+as identity/passport.pdf. Add a line for each one, and run it again.
+
+### 5.2 Both: list what is in there
 
     bash ~/archive/scripts/checksums.sh create ~/vault/contents
 
 This lets your family check that every file came out intact. Ignore the
-fingerprint here too.
+fingerprint here too. If you change a file after this, run it again.
 
 
 ## Step 6. Choose a passphrase and encrypt
@@ -503,11 +531,11 @@ If any of this fails, start again from 6.2, with new notes. Nothing is lost.
     cd ~/archive
     nano README.txt
 
-- Line 5, archive version: today's date. For the practice run, add the word
-  TEST.
-- Line 7, tested with: your Tails version (Apps, Tails, About Tails) and the
-  date.
-- Line 312: the number of words in the passphrase.
+Find the last three places with Ctrl+W and <<FILL, as in 1.9:
+
+- Archive version: today's date. For the practice run, add the word TEST.
+- Tested with: your Tails version (Apps, Tails, About Tails) and the date.
+- The number of words in the passphrase.
 
 Then check that nothing is left to fill in:
 
