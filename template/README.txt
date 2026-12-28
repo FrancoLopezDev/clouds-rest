@@ -64,7 +64,7 @@ commands.
   repair/             repair data: can rebuild damaged files (section 3)
 
   vault/
-    vault.tar.gz.age  THE PRIVATE DATA (encrypted with "age")
+    vault.tar.age     THE PRIVATE DATA (encrypted with "age")
     vault*.par2       extra repair data, for the private data alone
 
   bin/                READY-TO-RUN PROGRAMS for most PCs (Linux, 64-bit
@@ -216,9 +216,9 @@ nobody could change along with the archive.
      repair just that:
 
        bin/par2 repair vault/*.par2
-       grep ' ./vault/vault.tar.gz.age$' SHA256SUMS.txt | sha256sum -c
+       grep ' ./vault/vault.tar.age$' SHA256SUMS.txt | sha256sum -c
 
-     It must print:   ./vault/vault.tar.gz.age: OK
+     It must print:   ./vault/vault.tar.age: OK
      The private data is then safe. Take the programs from another copy, or
      use the ones here that 3.3 did not name.
 
@@ -330,10 +330,10 @@ of the passphrase: use them in the same way.
 6.1  Decrypt and unpack it:
 
        mkdir ~/vault && cd ~/vault
-       age -d -o vault.tar.gz ~/archive/vault/vault.tar.gz.age
+       age -d -o vault.tar ~/archive/vault/vault.tar.age
             (it asks for the passphrase: type it exactly, spaces included.
              Nothing shows while you type. No message means it worked.)
-       tar -xzf vault.tar.gz
+       tar -xf vault.tar
 
      If it says "incorrect passphrase", check spelling, spaces and capital
      letters. The passphrase is lowercase words separated by single
@@ -346,7 +346,7 @@ of the passphrase: use them in the same way.
        sha256sum -c --quiet SHA256SUMS.txt && echo "ALL OK"
 
 6.3  Clean up when finished. On Tails without Persistent Storage, shutting
-     down erases vault.tar.gz, the unpacked folder and everything typed.
+     down erases vault.tar, the unpacked folder and everything typed.
      Never save the passphrase or the decrypted files to Persistent Storage,
      a USB drive or an online computer. Destroy the paper with the
      passphrase. Copy out only the specific items you need, onto media you
@@ -530,9 +530,9 @@ key files (X25519 and post-quantum keys). A capable programmer can implement
 it in a few hundred lines. age's source code (age/, section 7.3) is a
 complete working example, and includes test files.
 
-After decrypting you have a gzip-compressed tar file: gzip is RFC 1952
-(its compression, DEFLATE, is RFC 1951), and tar is the POSIX "pax"
-format (docs/specs/pax.html), an extension of the older "ustar".
+After decrypting you have a plain, uncompressed tar file, in the POSIX "pax"
+format (docs/specs/pax.html), an extension of the older "ustar". (The .gz
+files elsewhere on here use gzip, RFC 1952, with DEFLATE, RFC 1951.)
 
 Copies of these specifications are in docs/specs/ (RFCs as plain text,
 FIPS standards as PDF), along with the OpenPGP (RFC 9580, RFC 4880) and

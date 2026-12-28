@@ -203,16 +203,26 @@ The first line adds the README your family will follow. The others put this
 whole project on the disc, without its history, so that you can make a new
 archive one day even if the website is gone.
 
-Now fill in the README. This lists every place, with its line number:
+Now fill in the README:
 
-    grep -n '<<FILL' README.txt
     nano README.txt
 
-In nano, Ctrl+/ jumps to a line, Ctrl+O and Enter save, Ctrl+X leaves.
-Replace everything from << to >>. Leave these for later:
+In nano, press Ctrl+/, type a line number and press Enter to jump there.
+Replace everything from << to >>. Fill in these now:
 
-- Tested with (step 8)
-- The number of words in the passphrase (step 8)
+- Line 23: how to reach you, if a stranger finds the disc
+- Line 281: who can help find the people with the shares
+- Line 343: what kinds of files are in the vault
+- Line 546: where the copies are kept
+- Line 547: where a spare Blu-ray drive is kept
+
+Leave these for step 8: line 5 (archive version), line 7 (tested with) and
+line 312 (number of words in the passphrase).
+
+Ctrl+O and Enter save, Ctrl+X leaves. If an answer takes more than one line,
+the numbers after it move down. This shows what is left, and where:
+
+    grep -n '<<FILL' README.txt
 
 ### 1.10 Check that nothing is missing
 
@@ -404,18 +414,18 @@ it in a file, and only type it where a program asks for it.
 ### 6.2 Encrypt
 
     cd ~/vault
-    tar --format=pax -czf vault.tar.gz -C contents .
-    age -p -o vault.tar.gz.age vault.tar.gz
+    tar --format=pax -cf vault.tar -C contents .
+    age -p -o vault.tar.age vault.tar
 
 It asks for the passphrase twice, and shows nothing while you type. Don't
 leave it empty: age would make up one of its own.
 
     mkdir -p ~/archive/vault
-    cp vault.tar.gz.age ~/archive/vault/
-    rm vault.tar.gz
+    cp vault.tar.age ~/archive/vault/
+    rm vault.tar
     ls ~/archive/vault
 
-You should see: vault.tar.gz.age
+You should see: vault.tar.age
 
 
 ## Step 7. Split the passphrase into shares
@@ -478,7 +488,7 @@ Finally, open the vault with it, and compare the result with your files:
 
     mkdir -p ~/vault/check
     cd ~/vault/check
-    age -d ~/archive/vault/vault.tar.gz.age | tar -xz
+    age -d ~/archive/vault/vault.tar.age | tar -x
     diff -r ~/vault/contents ~/vault/check && echo "vault OK"
 
 You should see: vault OK
@@ -493,9 +503,11 @@ If any of this fails, start again from 6.2, with new notes. Nothing is lost.
     cd ~/archive
     nano README.txt
 
-- Archive version: today's date. For the practice run, add the word TEST.
-- Tested with: your Tails version (Apps, Tails, About Tails) and the date.
-- The number of words in the passphrase.
+- Line 5, archive version: today's date. For the practice run, add the word
+  TEST.
+- Line 7, tested with: your Tails version (Apps, Tails, About Tails) and the
+  date.
+- Line 312: the number of words in the passphrase.
 
 Then check that nothing is left to fill in:
 
@@ -509,7 +521,7 @@ Repair data can rebuild damaged files. The vault gets its own set, big enough
 to rebuild all of it. The second set covers everything, up to about 10%.
 
     rm -rf SHA256SUMS.txt SHA256SUMS-copy.txt repair vault/*.par2
-    bin/par2 create -r100 vault/vault.par2 vault/vault.tar.gz.age
+    bin/par2 create -r100 vault/vault.par2 vault/vault.tar.age
     mkdir repair
     bin/par2 create -B "$PWD" -r10 -R repair/recovery.par2 .
 
@@ -546,14 +558,14 @@ so your archive stays as it is.
     mkdir ~/damage-test
     cp -r ~/archive/vault ~/damage-test/
     cd ~/damage-test
-    printf 'XXXX' | dd of=vault/vault.tar.gz.age bs=1 seek=500 conv=notrunc
-    age -d -o /dev/null vault/vault.tar.gz.age
+    printf 'XXXX' | dd of=vault/vault.tar.age bs=1 seek=500 conv=notrunc
+    age -d -o /dev/null vault/vault.tar.age
 
 Type the passphrase. You should see: an error that says the file "may be
 corrupted or tampered with". Now repair it:
 
     par2 repair vault/*.par2
-    cmp vault/vault.tar.gz.age ~/archive/vault/vault.tar.gz.age && echo "repaired"
+    cmp vault/vault.tar.age ~/archive/vault/vault.tar.age && echo "repaired"
 
 You should see: "Repair complete.", then "repaired". The good file has its
 old name back. The one ending in .1 is the damaged one.
