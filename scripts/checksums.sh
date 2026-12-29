@@ -11,6 +11,8 @@
 #         the SHA-256 of SHA256SUMS.txt. Write that fingerprint on paper and
 #         keep it away from the archive. It is the one thing an attacker who
 #         alters a copy of the archive cannot also change.
+#         Asks first if there is a list already. Only replace it if YOU changed
+#         the files on purpose, never while checking an archive you received.
 #         Refuses to run if the folder contains symlinks or other non-regular
 #         files (they could point anywhere).
 #
@@ -18,6 +20,7 @@
 #   FINGERPRINT MISMATCH  the fingerprint you typed is not that of SHA256SUMS.txt
 #   FAILED      a file changed (damaged or edited) since 'create'
 #   MISSING     a file was deleted or moved
+#   UNREADABLE  the file is there, but the computer cannot read it (bad disc)
 #   NEW         a file was added (whatever its name)
 #   NOT A FILE  a symlink or other non-regular file appeared
 #   MALFORMED   a line of SHA256SUMS.txt is damaged or edited
@@ -60,6 +63,16 @@ $odd"
     if find . \( -name $'*\n*' -o -name '*\\*' \) -print -quit | grep -q .; then
         die "a file name contains a line break or a backslash; rename it first"
     fi
+    if [[ -e "$LIST" || -e "$COPY" ]]; then
+        echo "There is already a list of checksums in $(pwd)" >&2
+        echo "Replacing it accepts every file as it is now, damaged or altered ones" >&2
+        echo "too, and makes a new fingerprint. If you are checking an archive that" >&2
+        echo "you received, answer no." >&2
+        printf 'Replace the list? (yes/no) ' >&2
+        answer=""
+        read -r answer || true
+        [[ "$answer" == yes ]] || die "nothing was changed"
+    fi
     tmp="$(mktemp ./.checksums.tmp.XXXXXX)"
     trap 'rm -f "$tmp"' EXIT
     find . -type f ! -path "./$LIST" ! -path "./$COPY" ! -path "./$(basename "$tmp")" -print0 \
@@ -74,7 +87,18 @@ $odd"
     ;;
 
 verify)
-    [[ -f "$LIST" ]] || die "no $LIST here. Run: $0 create"
+    if [[ ! -f "$LIST" ]]; then
+        echo "error: there is no $LIST in $(pwd)" >&2
+        echo "Is this the right folder? If so, the list was lost or removed." >&2
+        if [[ -f "$COPY" ]]; then
+            echo "There is a spare: $COPY. Compare it with the paper" >&2
+            echo "fingerprint before you use it (README.txt, section 3.2)." >&2
+        else
+            echo "Get it from another copy of the archive (README.txt, section 3.2)." >&2
+        fi
+        echo "Do NOT make a new list: it would accept damaged or altered files." >&2
+        exit 1
+    fi
     problems=0
     actual="$(sha256sum "$LIST" | cut -d' ' -f1)"
 
@@ -114,7 +138,9 @@ verify)
         problems=1
     fi
     grep ': FAILED$' "$out" | sed 's/: FAILED$//; s/^/FAILED      /' || true
-    grep ': FAILED open or read$' "$out" | sed 's/: FAILED open or read$//; s/^/MISSING     /' || true
+    while IFS= read -r f; do
+        if [[ -e "$f" ]]; then echo "UNREADABLE  $f"; else echo "MISSING     $f"; fi
+    done < <(grep ': FAILED open or read$' "$out" | sed 's/: FAILED open or read$//')
     grep -i 'improperly formatted' "$out" | sed 's/^.*: /MALFORMED   /' || true
     rm -f "$out"
 

@@ -45,12 +45,27 @@ cannot read it. An external USB Blu-ray drive works, and nothing needs to be
 installed: the disc opens like a USB stick. The copies on USB drives need no
 special drive.
 
-Only have a Windows PC? It works too, but not from inside Windows: most of
-the programs here need Linux. Start the PC from a Tails USB stick instead.
+WHICH COMPUTER? Most of the programs here need Linux. Any PC that normally
+runs Windows will do, if you start it from a Tails USB stick: nothing on the
+PC is changed. Some older Macs with an Intel processor work too. Macs with
+an Apple chip (M1, M2 and later), tablets and phones do NOT run Tails: borrow
+a PC. One with 8 GB of memory or more is best.
+
+THE TAILS STICK. Section 9 says whether there is a ready-made one. An old
+version is fine. If you have none, or it no longer works, make a new one. Only
+this needs the internet: on any computer, go to https://tails.net and follow
+the instructions there. You need an empty USB stick of 8 GB or more.
+
+To start it: switch the PC off, plug the stick in, switch the PC on, and
+right away press the key for its boot menu again and again. It is often F12,
+F10, F9 or Esc. Then choose the USB stick. On an Intel Mac, hold down Option
+(Alt) instead.
 
 The commands below are typed into a terminal (on Tails: Apps > Utilities >
-Console). Type them exactly. Lines starting with # are explanations, not
-commands.
+Console). You don't have to type the long ones: open this file next to the
+terminal, select a command, copy it (Ctrl+C), and paste it into the terminal
+(Ctrl+Shift+V, or right-click and Paste). Press Enter after each line. Lines
+starting with # are explanations, not commands.
 
 
 ------------------------------------------------------------------------------
@@ -129,6 +144,19 @@ nobody could change along with the archive.
 
      The copy takes a few minutes and prints nothing until it is done.
 
+     If it prints "Input/output error" for some files, the disc has spots that
+     cannot be read. All other files were copied. If you have another copy of
+     the archive, use that one. If not, copy each file that it named again,
+     like this. Only the bad spots are left blank, and 3.4 can then repair
+     them. Put the file's name in the first line, without /media/... in front:
+
+       F="compilers/go/example.tar.gz"
+       D=/media/amnesia/DATA_ARCHIVE
+       dd if="$D/$F" of="$F" bs=2048 iflag=fullblock conv=noerror,sync
+       truncate -s "$(stat -c %s "$D/$F")" "$F"
+
+     It prints an error for every bad spot. That is normal, but can be slow.
+
 3.2  Compare the archive with the FINGERPRINT on a paper note (64 letters and
      digits). First check the DATE on the note: it must be the same as
      "Archive version" at the top of this file. A note with a different date
@@ -153,7 +181,8 @@ nobody could change along with the archive.
 
        sha256sum SHA256SUMS.txt
 
-     If it truly differs, try the spare copy of the list:
+     If it truly differs, or SHA256SUMS.txt is missing, try the spare copy of
+     the list:
 
        echo "<FINGERPRINT>  SHA256SUMS-copy.txt" | sha256sum -c
 
@@ -169,9 +198,10 @@ nobody could change along with the archive.
        sha256sum -c --quiet --strict SHA256SUMS.txt && echo "ALL OK"
 
      It must print only:   ALL OK
-     Any other line is a problem: "FAILED" names a damaged file, and a
-     "WARNING" means the list itself is damaged. Then check that nothing was
-     ADDED (now that the list is proven genuine, so is this script):
+     Any other line is a problem: "FAILED" names a damaged file, "FAILED open
+     or read" a missing or unreadable one, and "improperly formatted" means
+     that the list itself is damaged. Then check that nothing was ADDED (now
+     that the list is proven genuine, so is this script):
 
        bash scripts/checksums.sh verify .
 
@@ -203,8 +233,8 @@ nobody could change along with the archive.
        chmod +x bin/par2
        bin/par2 repair -B "$PWD" repair/*.par2
 
-     par2 can rebuild damaged or missing files as long as the damage is
-     smaller than the repair data (about 10% of the archive). The repaired,
+     par2 can rebuild damaged or missing files, up to about 10% of the
+     archive in total. It can take several minutes. The repaired,
      good file gets the original name. The damaged one is kept as <name>.1:
      delete those. Then run both checks of 3.3 again; both must say ALL OK.
      (Only the .par2 files that you deleted yourself may still be reported as
@@ -282,9 +312,17 @@ The shares are held by:
 Each share comes on a note that also shows: a short CHECK code for that
 share, the archive FINGERPRINT (section 3.2), and the archive version date.
 
+First compare the DATES on your three notes. They must all be the same, and
+the same as "Archive version" at the top of this file. Shares from different
+versions do not work together.
+
+After the label and the number, a share contains only the digits 0 to 9 and
+the letters a to f. So it is never the letter O (it is a zero), and never the
+letter l (it is a one).
+
 Do all of this offline, as described in section 1.
 
-First check that you can type each share correctly. Run this command. It
+Now check that you can type each share correctly. Run this command. It
 asks for a share: type it from the note, starting with the label, without
 spaces, and press Enter:
 
@@ -309,16 +347,24 @@ order. It then prints:
 
     Resulting secret: <the passphrase>
 
-The passphrase is <<FILL IN: number>> ordinary words. If instead you get
-gibberish or "WARNING: binary data detected", a share was mistyped or the
-same share was entered twice. ssss does NOT detect this for you. Check each
-share character by character and try again.
+The passphrase is <<FILL IN: number>> ordinary words. If you see something
+else, nothing is lost. Find the message here, and run the command again:
+
+  "illegal length" or "different security levels"
+       -> a character is missing, or there is one too many. If every CHECK
+          code is right, the notes are from different versions: compare the
+          dates
+  "invalid syntax" or "invalid share"
+       -> a wrong character, or the label, number or a dash is missing
+  "shares inconsistent"
+       -> the same share was entered twice
+  gibberish, or "binary data detected, use -x mode instead"
+       -> one character is wrong, or the notes are from different versions.
+          Do NOT use -x: it only shows the same gibberish in another way
 
 Write the passphrase down on paper, NOT in a file. Then continue with
 section 6, and destroy that paper (shred or burn it) when you are finished.
 
-If the shares were made in hex mode (the note on each share says so), use
-"ssss-combine -t 3 -x" instead.
 If shares are also stamped on steel, those are a backup of the SHARES, not
 of the passphrase: use them in the same way.
 
@@ -329,7 +375,7 @@ of the passphrase: use them in the same way.
 
 6.1  Decrypt and unpack it:
 
-       mkdir ~/vault && cd ~/vault
+       mkdir -p ~/vault && cd ~/vault
        age -d -o vault.tar ~/archive/vault/vault.tar.age
             (it asks for the passphrase: type it exactly, spaces included.
              Nothing shows while you type. No message means it worked.)
@@ -337,20 +383,24 @@ of the passphrase: use them in the same way.
 
      If it says "incorrect passphrase", check spelling, spaces and capital
      letters. The passphrase is lowercase words separated by single
-     spaces.
+     spaces. Then run the "age" line again.
 
-6.2  What you get: a folder with
+     Closed the window, or not sure where you were? Start again from the first
+     line of 6.1. That does no harm.
+
+6.2  To see the files, open the Files app, then Home, then the folder "vault".
+     It contains:
        <<FILL IN: for example GPG keys, passwords, ID scans>>
      Start with INDEX.txt inside it: it explains every file. If there is also
      a SHA256SUMS.txt, it is only for checking that the files are undamaged:
        sha256sum -c --quiet SHA256SUMS.txt && echo "ALL OK"
 
 6.3  Clean up when finished. On Tails without Persistent Storage, shutting
-     down erases vault.tar, the unpacked folder and everything typed.
-     Never save the passphrase or the decrypted files to Persistent Storage,
-     a USB drive or an online computer. Destroy the paper with the
-     passphrase. Copy out only the specific items you need, onto media you
-     will keep as safe as the shares.
+     down erases vault.tar, the unpacked folder and everything typed. So
+     before you shut down, copy the files you need, and ONLY those, to a USB
+     drive. That drive is not protected: keep it locked away, and destroy it
+     when you no longer need it. Don't copy the whole vault, and never save
+     the passphrase. Destroy the paper with the passphrase.
 
 
 ------------------------------------------------------------------------------
@@ -366,7 +416,7 @@ Tails 7. On other systems, see 7.4.
 
 7.1  Install the compilers (Debian 13 / Tails 7). Needs an administration
      password: on Tails, set one on the Welcome Screen when starting up.
-     Type these in ONE terminal window (the A= line only lasts for it):
+     Type these in ONE terminal window (the A= lines only last for it):
 
        # 1. A copy apt is allowed to read. apt reads files as a restricted
        #    user that cannot open your home folder ("Permission denied").
@@ -374,29 +424,36 @@ Tails 7. On other systems, see 7.4.
        sudo cp -r ~/archive/compilers/debs /tmp/compilers/
        sudo chmod -R a+rX /tmp/compilers
 
-       # 2. Tell apt to use ONLY that folder, not the internet.
+       # 2. Tell apt to use ONLY that folder, not the internet, and to prefer
+       #    its packages even if this system has newer ones.
+       mkdir -p /tmp/empty-apt-conf.d
        echo "deb [trusted=yes] file:/tmp/compilers/debs ./" > /tmp/archive.list
+       printf 'Package: *\nPin: origin ""\nPin-Priority: 1001\n' > /tmp/archive.pref
        A="-o Dir::Etc::sourcelist=/tmp/archive.list -o Dir::Etc::sourceparts=- -o Acquire::Languages=none"
+       A="$A -o Dir::Etc::preferences=/tmp/archive.pref -o Dir::Etc::preferencesparts=/tmp/empty-apt-conf.d"
        sudo apt-get $A update
 
        # 3. Skip Tails' "Additional Software" helper (called "Debian
        #    Packages" since Tails 7.19), which would otherwise
        #    crash ("KeyError ... asp-pre-apt") because it looks the packages
        #    up in Tails' normal, online package lists.
-       mkdir -p /tmp/empty-apt-conf.d
        echo 'Dir::Etc::parts "/tmp/empty-apt-conf.d";' > /tmp/offline-apt.conf
-       sudo APT_CONFIG=/tmp/offline-apt.conf apt-get $A install build-essential libgmp-dev
+       sudo APT_CONFIG=/tmp/offline-apt.conf apt-get $A install --allow-downgrades build-essential libgmp-dev
 
        gcc --version              (should print 14.2.0)
 
+     On a newer Tails, apt may say that packages "will be DOWNGRADED". Answer
+     y. That is what makes the archived compilers fit, and a restart undoes
+     it. For the same reason, do this on Tails, NOT on your everyday computer,
+     where the older packages would stay.
+
      To make new discs, install xorriso the same way:
-       sudo APT_CONFIG=/tmp/offline-apt.conf apt-get $A install xorriso
+       sudo APT_CONFIG=/tmp/offline-apt.conf apt-get $A install --allow-downgrades xorriso
 
      "trusted=yes" (spell it exactly) is fine here ONLY because section 3.2
      matched the paper fingerprint, which proves these are the original
      files. Never use it on a copy that did not pass 3.2. Without it apt
-     complains the folder "does not have a Release file". On an ordinary
-     Debian 13 computer, step 3 can be a plain:  sudo apt-get $A install ...
+     complains the folder "does not have a Release file".
 
      If something goes wrong, the message tells you which step was missed:
        "Could not open file ... Packages - open (13: Permission denied)"
@@ -406,6 +463,8 @@ Tails 7. On other systems, see 7.4.
        "Err ... Translation-en ... File not found"
             -> harmless (no translations offline); -o Acquire::Languages=none
                hides it
+       "you have held broken packages"
+            -> the A= lines of step 2, or --allow-downgrades, were left out
        "KeyError ... asp-pre-apt" then "Failure running script"
             -> step 3 skipped (Tails' Additional Software helper crashed)
 
@@ -420,7 +479,7 @@ Tails 7. On other systems, see 7.4.
      compilers/debs (installed by 7.1), and stops if not. If it names a
      package, install that one from the archive, in the same terminal
      window as 7.1, for example:
-       sudo APT_CONFIG=/tmp/offline-apt.conf apt-get $A install linux-libc-dev
+       sudo APT_CONFIG=/tmp/offline-apt.conf apt-get $A install --allow-downgrades linux-libc-dev
      and run it again.
 
      By hand, step by step. Work in a scratch folder:
@@ -502,6 +561,8 @@ Tails 7. On other systems, see 7.4.
      ssss needs the GMP library (source/gmp/). GnuPG needs, in this order:
      libgpg-error, then libgcrypt20, libassuan, libksba, npth, and zlib,
      then gnupg itself. For each:  ./configure && make && make install
+     For gnupg itself, use  ./configure --disable-doc  (without it, the build
+     stops, because the program that makes its manual is not in here).
 
 7.5  Checking age's files against the author's proofs (optional, needs a
      program called sigsum-verify): see age/SIGSUM.md. Section 3.2 proves
@@ -530,6 +591,48 @@ key files (X25519 and post-quantum keys). A capable programmer can implement
 it in a few hundred lines. age's source code (age/, section 7.3) is a
 complete working example, and includes test files.
 
+FROM SHARES TO THE PASSPHRASE. If you have the shares but not the passphrase,
+you also need what the program "ssss" does. It is Shamir's Secret Sharing with
+two additions, so a textbook version gives gibberish. "Bits" below are counted
+from 0, the lowest. ^ is exclusive or (XOR).
+
+  1. A share is LABEL-X-Y. X is a small number, Y a long hexadecimal one. The
+     passphrase has n = (length of Y) / 2 characters, and all numbers have
+     8 * n bits.
+  2. Calculate in the finite field GF(2^(8n)). Adding and subtracting are both
+     XOR. Multiplying is multiplying polynomials over GF(2), then taking the
+     remainder of the division by the field polynomial. That one has the bits
+     8n, a, b, c and 0 set. a, b and c are the three numbers at position
+     3 * (n - 1), counted from 0, in the table "irred_coeff" in ssss.c
+     (source/ssss/, in the file ending in .orig.tar.gz).
+  3. First addition: replace every Y with  Y ^ (X * X * X), multiplied in the
+     field. (In general X to the power t, where t shares are needed. Here t
+     is 3.)
+  4. Now the textbook part: find the polynomial of degree 2 that goes through
+     the three points (X, Y), and take its value at 0. With Lagrange, that is
+     the sum of  Yi * product of (Xj / (Xj ^ Xi))  over the other two j. Call
+     the result S.
+  5. Second addition: S is scrambled (only if n is 8 or more). Put it into an
+     array V of bytes. Cut S into pieces of 16 bits, the LOWEST piece first,
+     and write each piece with its high byte first. If n is odd, the last
+     piece is a single byte: write only that byte. V now has n bytes.
+  6. For i = 40 * n - 2, then i - 2, and so on down to 0: take the 8 bytes of V
+     from position i, where positions are counted modulo n (so they wrap
+     around). Make two 32-bit numbers A and B of them, 4 bytes each, high byte
+     first. Unscramble them as in step 7, and write them back to the same
+     places, A first and then B.
+  7. Unscrambling A and B, everything modulo 2^32. Start with
+     sum = C6EF3720 (hexadecimal). Repeat 32 times:
+        B = B - ((((A << 4) ^ (A >> 5)) + A) ^ sum)
+        sum = sum - 9E3779B9 (hexadecimal)
+        A = A - ((((B << 4) ^ (B >> 5)) + B) ^ sum)
+  8. Undo step 5: turn V back into a number, lowest 16 bits first. Written as
+     n bytes, highest first, that number is the passphrase in ASCII.
+
+The original program is the reference: ssss.c is about 600 lines long. To test
+your version, use 3 shares and the matching passphrase that you made up with
+ssss-split, if any computer still runs it.
+
 After decrypting you have a plain, uncompressed tar file, in the POSIX "pax"
 format (docs/specs/pax.html), an extension of the older "ustar". (The .gz
 files elsewhere on here use gzip, RFC 1952, with DEFLATE, RFC 1951.)
@@ -544,6 +647,7 @@ par2 specifications.
 ------------------------------------------------------------------------------
 
 Copies (3-2-1 rule):  <<FILL IN: where they are, or "listed on paper only">>
+Ready-made Tails stick: <<FILL IN: where it is, or "none, see section 1">>
 Spare Blu-ray drive:  <<FILL IN: where it is, or "none">>
 Key shares:           5 shares, any 3 recover. Holders listed on paper only.
                       Each share note: the share, its CHECK code, the

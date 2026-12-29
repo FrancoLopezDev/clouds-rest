@@ -249,7 +249,8 @@ Unplug it and plug it back in.
 You should still be in the "archive" folder. If you opened a new terminal, go
 back there first. The first command makes a temporary list of checksums, so
 that you can check on Tails that everything arrived. Ignore the fingerprint
-it prints. You will make the real one in step 8.
+it prints. You will make the real one in step 8. If it asks whether to replace
+a list, you have done this step before: answer yes.
 
     bash scripts/checksums.sh create
     cp -r ../archive /media/$USER/TRANSFER/
@@ -416,7 +417,8 @@ as identity/passport.pdf. Add a line for each one, and run it again.
     bash ~/archive/scripts/checksums.sh create ~/vault/contents
 
 This lets your family check that every file came out intact. Ignore the
-fingerprint here too. If you change a file after this, run it again.
+fingerprint here too. If you change a file after this, run it again, and
+answer yes when it asks whether to replace the list.
 
 
 ## Step 6. Choose a passphrase and encrypt
@@ -551,9 +553,11 @@ to rebuild all of it. The second set covers everything, up to about 10%.
     rm -rf SHA256SUMS.txt SHA256SUMS-copy.txt repair vault/*.par2
     bin/par2 create -r100 vault/vault.par2 vault/vault.tar.age
     mkdir repair
-    bin/par2 create -B "$PWD" -r10 -R repair/recovery.par2 .
+    bin/par2 create -B "$PWD" -b20000 -r10 -R repair/recovery.par2 .
 
-You should see: "Done" after each. The last one can take a few minutes.
+You should see: "Done" after each. The last one takes a few minutes. "-b20000"
+cuts the archive into many small pieces, so that the repair data can also cope
+with lots of small scratches.
 
 ### 8.3 Make the checksums and the fingerprint
 
@@ -697,6 +701,9 @@ again, and go back to step 3 with your real files.
 - Give each share to a different person. Tell them what it is, and who the
   others are, or how to find out.
 - Never keep a disc together with three shares.
+- Keep a ready-made Tails USB stick with every disc, labelled "Tails: start the
+  computer from this". Your family may only have a Windows PC, and without
+  Tails they can't use the programs on the disc.
 - Keep your own note with the fingerprint and the date, away from the discs.
 
 Two shares can be lost, and the vault still opens. For more safety, make a
@@ -721,8 +728,8 @@ never with a disc. If not, shred or burn it now.
 
 - Every year: check one copy with section 3 of its README, and open the vault
   as a test. Ask the share holders whether they still have their notes.
-- Every 3 years: make the USB copies again. USB drives slowly lose data when
-  they aren't used.
+- Every 3 years: make the USB copies and the Tails sticks again. USB drives
+  slowly lose data when they aren't used.
 - Every 5 to 10 years, or when your files change: make a new archive with
   this guide, starting at step 1.
 
