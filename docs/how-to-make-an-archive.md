@@ -49,6 +49,8 @@ run is where you find out what goes wrong, while nothing is at stake.
   keeps everything in memory.
 - An empty USB drive, to carry the archive from one to the other.
 - A Blu-ray burner. For M-Discs, one that supports M-Disc.
+- Optional: a second Blu-ray drive, to store with the discs. Fewer and fewer
+  computers can read them.
 - Blank discs: a cheap one for practice, M-Discs for the real thing.
 - Paper and a pen. Five or more ordinary dice, for the passphrase.
 
@@ -111,6 +113,9 @@ You should see: "Done." at the end of each.
 You should see: "Toolchain matches compilers/debs/." at the start, and OK
 after every test. If it reports a mismatch, repeat 1.1, move the compilers
 folder out of the way, and run download-compilers.sh and the build again.
+
+If you have built the tools here before, remove the old ones first, with
+rm -rf bin bin-new
 
 ### 1.5 Download age, the encryption program
 
@@ -319,22 +324,71 @@ starts with "export PATH" again.
 
 ### 4.2 Install the compilers and the disc program
 
-Follow section 7.1 of ~/archive/README.txt. Install xorriso too, with the
-extra line there. You need it to make the disc.
+You need the compilers for step 4.3, and xorriso to make the disc. They are in
+your archive already, so this works offline.
 
+Use ONE terminal window for all of step 4.2: the lines that start with A= only
+work in the window where you typed them. sudo asks for the administration
+password that you set when Tails started.
+
+First, make a copy that the installer is allowed to read:
+
+    sudo mkdir -p /tmp/compilers
+    sudo cp -r ~/archive/compilers/debs /tmp/compilers/
+    sudo chmod -R a+rX /tmp/compilers
+
+Then tell it to use only that copy, and not the internet:
+
+    mkdir -p /tmp/empty-apt-conf.d
+    echo "deb [trusted=yes] file:/tmp/compilers/debs ./" > /tmp/archive.list
+    printf 'Package: *\nPin: origin ""\nPin-Priority: 1001\n' > /tmp/archive.pref
+    echo 'Dir::Etc::parts "/tmp/empty-apt-conf.d";' > /tmp/offline-apt.conf
+    A="-o Dir::Etc::sourcelist=/tmp/archive.list -o Dir::Etc::sourceparts=- -o Acquire::Languages=none"
+    A="$A -o Dir::Etc::preferences=/tmp/archive.pref -o Dir::Etc::preferencesparts=/tmp/empty-apt-conf.d"
+    sudo apt-get $A update
+
+Now install everything:
+
+    sudo APT_CONFIG=/tmp/offline-apt.conf apt-get $A install --allow-downgrades build-essential libgmp-dev xorriso
+
+Answer y when it asks whether to continue, even if it says that packages will
+be DOWNGRADED. A restart undoes it.
+
+    gcc --version
     xorriso -version
 
-You should see: a version number, such as 1.5.6.
+You should see: 14.2.0 for gcc, and a version number such as 1.5.6 for
+xorriso. If something goes wrong, section 7.1 of ~/archive/README.txt lists
+the error messages. It has the same commands, for your family.
 
 ### 4.3 The first time: rebuild everything
 
-This proves that the tools can be rebuilt from the disc, offline. Follow
-sections 7.2 (the quick way) and 7.3 of ~/archive/README.txt. You can skip
-this the second time, if nothing in the archive has changed.
+This proves that the tools can be rebuilt from the disc, offline. You can skip
+it the second time, if nothing in the archive has changed.
 
-Leave out the last "cp" line of both sections. It would replace the
-ready-made tools with yours, and the ready-made ones are what your family
-will use.
+    cd ~/archive
+    bash scripts/build-static.sh ~/tools-new
+
+You should see: "Toolchain matches compilers/debs/." at the start, OK after
+every test, and "Done." at the end.
+
+Now age:
+
+    mkdir -p ~/gotool ~/build
+    tar -xzf ~/archive/compilers/go/go1.27.4.linux-amd64.tar.gz -C ~/gotool
+    tar -xzf ~/archive/age/age-v1.4.0-source.tar.gz -C ~/build
+    cd ~/build/age
+    export GOTOOLCHAIN=local GOFLAGS=-mod=vendor GOPROXY=off CGO_ENABLED=0
+    ~/gotool/go/bin/go build -trimpath -o bin/ ./cmd/...
+    bin/age --version
+
+You should see: a version line, and no errors.
+
+This was only a test. Keep using the ready-made tools from 4.1, because those
+are the ones your family will use. To free some memory, remove the test:
+
+    cd ~
+    rm -rf ~/tools-new ~/gotool ~/build
 
 
 ## Step 5. Put your files together
@@ -348,6 +402,10 @@ commands make it, with a few folders to start from and a blank INDEX.txt:
     cp ~/archive/docs/clouds-rest/template/INDEX.txt .
 
 The folders are only a suggestion. Add, rename or remove them as you like.
+
+Only what is inside "contents" gets encrypted. The rest of ~/vault is working
+space: later steps put temporary files there, and none of them go on the disc.
+Don't confuse it with ~/archive/vault, which holds the encrypted file that does.
 
 Now do 5A or 5B, and then 5.1 and 5.2.
 
@@ -478,7 +536,7 @@ that out.
 
 You should see: five lines like this one.
 
-    vault-1-8c7439f482542d81142f76b5a4054544  CHECK 3f0a91c2
+    vault-1-8c7439f482542d81142f76b5a4054544  CHECK eb552d92
 
 Yours will be longer. A share has two characters for every character of the
 passphrase, so 8 words give about 125 characters per share, and 10 words
@@ -490,7 +548,7 @@ One share on each note, by hand. Copy it in groups of 4, and leave out the
 gaps when you type it in later:
 
     Share:        vault-1-8c7439f4...
-    CHECK:        3f0a91c2
+    CHECK:        eb552d92
     Fingerprint:  (leave room: 64 characters, step 8)
     Archive date: (step 8)
 

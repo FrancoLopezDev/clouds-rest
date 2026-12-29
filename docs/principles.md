@@ -13,7 +13,7 @@ Honestly, it's mostly for fun: it's where an interest in cryptography meets the 
 1. **Safe from physical degradation** (bit rot, physical damage).
    M-Disc optical media, stored in jewel cases inside hard cases with silica gel.
 2. **Resists technological obsolescence for at least 50 years.**
-   A spare Blu-ray drive is stored alongside, plus copies on USB drives. The tools are layered (static binaries, source, compilers, specifications) so there's always a fallback.
+   Copies on USB drives are stored too, and ideally a spare Blu-ray drive. The tools are layered (static binaries, source, compilers, specifications) so there's always a fallback.
 3. **Secure against sophisticated attacks.**
    Assume that whoever finds or steals a copy is highly capable. The private data never touches an internet-connected device. (The computer that builds the archive is trusted: see the pitfalls in the [README](../README.md).)
 4. **Recovery is easy and intuitive.**

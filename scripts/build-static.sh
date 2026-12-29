@@ -58,6 +58,8 @@ done
 
 [[ -e "$OUT" ]] && die "$OUT already exists. Move it away or choose another folder."
 case "$OUT" in /*) FINAL="$OUT" ;; *) FINAL="$PWD/$OUT" ;; esac
+[[ -d "$(dirname "$FINAL")" && -w "$(dirname "$FINAL")" ]] \
+    || die "cannot write to $(dirname "$FINAL"). Does that folder exist?"
 
 # The binaries contain their own copy of the C library, so they must be built
 # with exactly the compiler packages archived in compilers/debs/. Compare the

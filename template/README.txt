@@ -175,6 +175,9 @@ nobody could change along with the archive.
 
      It must print exactly:   SHA256SUMS.txt: OK
 
+     If it says "no properly formatted checksum lines found", a character is
+     missing, there is one too many, or there are not exactly two spaces.
+
      If it says FAILED, first suspect a typing mistake: one wrong character
      is enough. Show the real fingerprint and compare it with the note in
      groups of 4 characters:
